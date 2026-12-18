@@ -247,7 +247,8 @@ function layoutBodyText(text, width, maxFontSize, minFontSize, bottomY, minTopY)
 function createSlideSvg(slide, index, palette) {
   const layout = slide.layout;
   const isFinal = layout === "final";
-  const hasBodyIcon = slide.icon !== "none" && layout !== "list" && !isFinal;
+  const hasTitleIcon = slide.icon !== "none" && layout === "cover";
+  const hasBodyIcon = slide.icon !== "none" && layout !== "list" && !isFinal && !hasTitleIcon;
   const contentX = 88;
   const contentWidth = 900;
   const gradientPosition = gradientPositions[slide.gradientPosition] || gradientPositions["center-right"];
@@ -263,6 +264,9 @@ function createSlideSvg(slide, index, palette) {
     header = `<text x="${contentX}" y="360" fill="${palette.muted}" font-family="Montserrat, sans-serif" font-size="24" font-weight="600" letter-spacing="3">IDEA CLAVE</text>`;
   }
 
+  const titleIcon = hasTitleIcon
+    ? svgIcon(slide.icon, contentX, titleY - headingSize * 0.8 - 68, 44, palette.highlight)
+    : "";
   const titleMarkup = svgText(
     titleLines,
     contentX,
@@ -375,7 +379,7 @@ function createSlideSvg(slide, index, palette) {
       </defs>
       <rect width="1080" height="1350" fill="url(#background)"/>
       <rect width="1080" height="1350" fill="url(#orb)"/>
-      ${header}${titleMarkup}${rule}${contentMarkup}
+      ${header}${titleIcon}${titleMarkup}${rule}${contentMarkup}
     </svg>`;
 }
 
