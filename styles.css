@@ -1,5 +1,5 @@
 :root {
-  font-family: "Lato", sans-serif;
+  font-family: "Barlow", sans-serif;
   color: #172958;
   background: #f6f8fd;
   font-synthesis: none;
@@ -9,7 +9,7 @@
   --line: #e0e6f1;
   --green: #172958;
   --paper: #f2f5fc;
-  --display: "Montserrat", Arial, sans-serif;
+  --display: "Barlow", Arial, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -22,7 +22,7 @@ body {
     #f6f8fd;
 }
 
-button, input, textarea { font: inherit; }
+button, input, textarea, select { font: inherit; }
 button { cursor: pointer; }
 
 .topbar {
@@ -95,6 +95,9 @@ h1 em { color: #2884a0; font-family: var(--display); font-weight: 700; }
 .intro { margin: 0 0 28px; color: #64708a; font-size: 13px; line-height: 1.7; }
 
 form { display: flex; flex-direction: column; }
+.editor-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.editor-heading .field-label { margin-bottom: 0; }
+.editor-heading .field-hint { margin: 0; white-space: nowrap; }
 .field-label {
   display: block;
   margin: 16px 0 8px;
@@ -102,7 +105,7 @@ form { display: flex; flex-direction: column; }
   font-size: 12px;
   font-weight: 700;
 }
-input:not([type="radio"]), textarea {
+input:not([type="radio"]), textarea, select {
   width: 100%;
   padding: 11px 13px;
   border: 1px solid #dfe5f0;
@@ -113,11 +116,25 @@ input:not([type="radio"]), textarea {
   font-size: 12px;
   transition: border-color .2s, box-shadow .2s;
 }
-input:not([type="radio"]):focus, textarea:focus {
+input:not([type="radio"]):focus, textarea:focus, select:focus {
   border-color: #6f91b8;
   box-shadow: 0 0 0 3px rgba(64, 106, 157, .11);
 }
 textarea { min-height: 70px; resize: vertical; line-height: 1.55; }
+select { min-height: 37px; padding: 8px 10px; cursor: pointer; }
+.slide-editor { margin-bottom: 9px; overflow: hidden; border: 1px solid #dfe5f0; border-radius: 8px; background: rgba(255,255,255,.55); }
+.slide-editor summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 13px; color: #21365f; font-size: 12px; font-weight: 700; cursor: pointer; list-style: none; }
+.slide-editor summary::-webkit-details-marker { display: none; }
+.slide-editor summary::after { width: 7px; height: 7px; margin-left: auto; border-right: 1px solid #607392; border-bottom: 1px solid #607392; content: ""; transform: rotate(45deg); transition: transform .18s; }
+.slide-editor[open] summary::after { transform: rotate(225deg); }
+.slide-kind { margin-left: auto; color: #79869c; font-size: 10px; font-weight: 400; }
+.slide-fields { padding: 0 12px 12px; border-top: 1px solid #edf0f6; }
+.slide-fields .field-label { margin-top: 12px; }
+.slide-fields textarea { min-height: auto; }
+.compact-field input { min-height: 34px; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.slide-suggestion { min-height: 14px; margin: 7px 0 0; color: #596c8f; font-size: 10px; line-height: 1.4; }
+.editor-note { margin: 14px 0 0; color: #748199; font-size: 10px; line-height: 1.5; }
 .field-hint { margin: 6px 0 0; color: #7c879d; font-size: 10px; }
 .optional { margin-left: 4px; color: #8792a6; font-size: 10px; font-weight: 400; }
 
@@ -210,16 +227,24 @@ textarea { min-height: 70px; resize: vertical; line-height: 1.55; }
 .post-topline { position: absolute; top: 10.15%; left: 8.15%; width: 22.6%; }
 .post-logo { display: block; width: 100%; height: auto; }
 .post-content { position: absolute; z-index: 1; top: 27%; right: 8.15%; bottom: 14%; left: 8.15%; display: flex; flex-direction: column; justify-content: flex-start; }
-.post-kicker { margin-bottom: 14px; color: var(--card-muted); font-size: 9px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; }
-.post-title { max-width: 100%; margin: 0; color: var(--card-text); font-family: var(--display); font-size: clamp(25px, 2.45vw, 31px); font-weight: 700; line-height: 1.17; letter-spacing: -.8px; text-wrap: pretty; }
+.post-content[data-layout="cover"] { top: 29%; }
+.post-content[data-layout="final"] { top: 32%; }
+.post-kicker { margin-bottom: 14px; color: var(--card-muted); font-family: "Montserrat", sans-serif; font-size: 8px; font-weight: 600; letter-spacing: 1.1px; text-transform: uppercase; }
+.post-icon { width: clamp(18px, 1.7vw, 23px); height: clamp(18px, 1.7vw, 23px); margin-bottom: 12px; color: var(--card-highlight); }
+.post-icon svg, .post-list-icon svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.post-title { max-width: 100%; margin: 0; color: var(--card-text); font-family: var(--display); font-size: clamp(25px, 2.45vw, 31px); font-weight: var(--title-weight, 700); line-height: 1.17; letter-spacing: -.6px; text-wrap: pretty; white-space: pre-line; }
 .post-title em, .post-point-title em { color: var(--card-highlight); font-style: italic; }
 .post-summary { max-width: 100%; margin: 18px 0 0; color: var(--card-muted); font-size: clamp(13px, 1.35vw, 15px); font-weight: 300; line-height: 1.7; }
 .post-rule { width: 44px; height: 1px; margin: 18px 0 0; border: 0; background: var(--card-muted); opacity: .65; }
 .post-point-number { display: block; margin: 0 0 14px; color: var(--card-muted); font-size: 11px; font-weight: 700; letter-spacing: 1.5px; }
-.post-point-title { max-width: 100%; margin: 0; color: var(--card-text); font-family: var(--display); font-size: clamp(24px, 2.2vw, 29px); font-weight: 700; line-height: 1.23; letter-spacing: -.6px; text-wrap: pretty; }
+.post-point-title { max-width: 100%; margin: 0; color: var(--card-text); font-family: var(--display); font-size: clamp(24px, 2.2vw, 29px); font-weight: var(--title-weight, 700); line-height: 1.23; letter-spacing: -.6px; text-wrap: pretty; white-space: pre-line; }
+.post-list { display: grid; margin: 14px 0 0; padding: 0; list-style: none; }
+.post-list li { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-top: 1px solid var(--card-rule); color: var(--card-muted); font-size: clamp(12px, 1.3vw, 14px); font-weight: 400; line-height: 1.35; }
+.post-list-icon { flex: 0 0 17px; width: 17px; height: 17px; margin-top: 1px; color: var(--card-highlight); }
+.post-list-number { flex: 0 0 20px; color: var(--card-muted); font-family: "Montserrat", sans-serif; font-size: 9px; }
 .post-footer { position: absolute; right: 8.15%; bottom: 6.8%; left: 8.15%; display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--card-muted); font-size: clamp(8px, 1vw, 11px); font-weight: 300; letter-spacing: .3px; }
-.post-website { white-space: nowrap; }
-.post-counter { color: var(--card-muted); font-size: inherit; text-align: right; white-space: nowrap; }
+.post-website { font-family: "Montserrat", sans-serif; font-size: inherit; white-space: nowrap; }
+.post-counter { color: var(--card-muted); font-family: "Montserrat", sans-serif; font-size: inherit; text-align: right; white-space: nowrap; }
 
 .nav-button { position: absolute; top: 50%; z-index: 2; display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid #dce3f0; border-radius: 50%; color: #354c7c; background: rgba(255,255,255,.82); transform: translateY(-50%); transition: background .2s, border-color .2s; }
 .nav-button:hover { border-color: #91a6c8; background: white; }
