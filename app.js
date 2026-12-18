@@ -303,7 +303,8 @@ function createSlideSvg(slide, index, palette) {
         ? `<text x="88" y="${y}" fill="${palette.muted}" font-family="Montserrat, sans-serif" font-size="24">${String(itemIndex + 1).padStart(2, "0")}</text>`
         : svgIcon(slide.icon, 88, y - 33, 39, palette.highlight);
       const text = svgText(itemLines, 155, y, itemLineHeight, itemSize, slide.weight, palette.muted, "Barlow, sans-serif");
-      const divider = `<line x1="88" y1="${y + itemLines.length * itemLineHeight + 7}" x2="992" y2="${y + itemLines.length * itemLineHeight + 7}" stroke="${palette.rule}" stroke-width="2"/>`;
+      const lastLineY = y + (itemLines.length - 1) * itemLineHeight;
+      const divider = `<line x1="88" y1="${lastLineY + 34}" x2="992" y2="${lastLineY + 34}" stroke="${palette.rule}" stroke-width="2"/>`;
       y += itemLines.length * itemLineHeight + 29;
       return `${marker}${text}${divider}`;
     }).join("");
