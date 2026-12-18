@@ -256,7 +256,7 @@ function createSlideSvg(slide, index, palette) {
   const headingLineHeight = layout === "list" ? 91 : 90;
   measureContext.font = `${slide.weight} ${headingSize}px Barlow, sans-serif`;
   const titleLines = wrapText(measureContext, title, contentWidth);
-  let titleY = layout === "cover" ? 455 : isFinal ? 500 : layout === "list" ? 410 : 435;
+  let titleY = (layout === "cover" ? 455 : isFinal ? 500 : layout === "list" ? 410 : 435) + 48;
   let header = "";
 
   if (layout === "text") {
@@ -345,15 +345,15 @@ function createSlideSvg(slide, index, palette) {
     }).join("");
     if (!items.length) contentMarkup = `<text x="88" y="${listBottom}" fill="${palette.muted}" font-family="Barlow, sans-serif" font-size="36">Agrega elementos, uno por línea.</text>`;
   } else if (slide.body) {
-    const bodyX = contentX;
-    const bodyWidth = contentWidth;
+    const bodyX = hasBodyIcon ? 160 : contentX;
+    const bodyWidth = 1080 - bodyX - 88;
     const iconSize = 44;
-    const iconGap = 24;
-    const minBodyTop = ruleY + 38 + (hasBodyIcon ? iconSize + iconGap : 0);
+    const minBodyTop = ruleY + 38;
     const bodyBottom = layout === "cover" ? 1030 : 1110;
     const bodyLayout = layoutBodyText(slide.body, bodyWidth, layout === "cover" ? 36 : 39, 24, bodyBottom, minBodyTop);
     const bodyMarkup = svgText(bodyLayout.lines, bodyX, bodyLayout.y, bodyLayout.lineHeight, bodyLayout.fontSize, 300, palette.muted, "Barlow, sans-serif");
-    const iconY = bodyLayout.y - bodyLayout.fontSize * 0.8 - iconSize - iconGap;
+    const iconY = bodyLayout.y + ((bodyLayout.lines.length - 1) * bodyLayout.lineHeight) / 2 -
+      bodyLayout.fontSize * 0.4 - iconSize / 2;
     const bodyIcon = hasBodyIcon ? svgIcon(slide.icon, contentX, iconY, iconSize, palette.highlight) : "";
     contentMarkup = `${bodyIcon}${bodyMarkup}`;
   }
