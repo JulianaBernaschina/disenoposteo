@@ -1,11 +1,27 @@
 const palettes = {
-  sage: { background: "#f4f1e5", accent: "#465945", secondary: "#9baa89" },
-  terracotta: { background: "#f6eee3", accent: "#774a3a", secondary: "#d5926f" },
-  ocean: { background: "#edf2ef", accent: "#315a60", secondary: "#81a9a4" },
+  dark: {
+    background: "#0a1333",
+    backgroundEnd: "#2b4384",
+    text: "#e6e9fa",
+    muted: "#b6c4eb",
+    highlight: "#a4e6ed",
+    rule: "rgba(207, 220, 255, .18)",
+    logo: "./assets/faro-logo-light.png",
+  },
+  light: {
+    background: "#f6f8fd",
+    backgroundEnd: "#e1eafa",
+    text: "#172958",
+    muted: "#46577e",
+    highlight: "#1687a3",
+    rule: "rgba(23, 41, 88, .18)",
+    logo: "./assets/faro-logo-dark.png",
+  },
 };
 
 const form = document.querySelector("#post-form");
 const card = document.querySelector("#post-card");
+const logo = document.querySelector("#post-logo");
 const content = document.querySelector("#post-content");
 const counter = document.querySelector("#post-counter");
 const dots = document.querySelector("#slide-dots");
@@ -15,7 +31,8 @@ const downloadButton = document.querySelector("#download-button");
 
 let slides = [];
 let currentSlide = 0;
-let currentPalette = palettes.sage;
+let firstPalette = "dark";
+let currentPalette = palettes.dark;
 
 function escapeHTML(value) {
   return value.replace(/[&<>"']/g, (character) => ({
@@ -27,13 +44,38 @@ function escapeHTML(value) {
   })[character]);
 }
 
+function highlightedTitle(title, phrase) {
+  const start = phrase ? title.toLocaleLowerCase().indexOf(phrase.toLocaleLowerCase()) : -1;
+  if (start < 0) return escapeHTML(title);
+
+  const end = start + phrase.length;
+  return `${escapeHTML(title.slice(0, start))}<em>${escapeHTML(title.slice(start, end))}</em>${escapeHTML(title.slice(end))}`;
+}
+
+function getPalette(index) {
+  const isDark = index % 2 === 0 ? firstPalette === "dark" : firstPalette === "light";
+  return isDark ? palettes.dark : palettes.light;
+}
+
+function applyPalette() {
+  currentPalette = getPalette(currentSlide);
+  card.style.setProperty("--card-bg", currentPalette.background);
+  card.style.setProperty("--card-bg-end", currentPalette.backgroundEnd);
+  card.style.setProperty("--card-text", currentPalette.text);
+  card.style.setProperty("--card-muted", currentPalette.muted);
+  card.style.setProperty("--card-highlight", currentPalette.highlight);
+  card.style.setProperty("--card-rule", currentPalette.rule);
+  logo.src = currentPalette.logo;
+}
+
 function makeSlides() {
   const formData = new FormData(form);
-  const topic = String(formData.get("topic")).trim();
+  const topic = String(formData.get("topic")).trim().replace(/\s+/g, " ");
+  const highlight = String(formData.get("highlight")).trim();
   const summary = String(formData.get("summary")).trim();
   const points = String(formData.get("points"))
     .split("\n")
-    .map((point) => point.trim())
+    .map((point) => point.trim().replace(/\s+/g, " "))
     .filter(Boolean);
   const cta = String(formData.get("cta")).trim();
 
@@ -42,26 +84,23 @@ function makeSlides() {
     return;
   }
 
-  const firstPoint = points[0] || "Empieza con un paso pequeño y sencillo";
   slides = [
-    { type: "cover", title: topic, summary },
+    { type: "cover", title: topic, highlight, summary },
     ...points.map((point, index) => ({
       type: "point",
       title: point,
+      highlight,
       number: String(index + 1).padStart(2, "0"),
     })),
     {
       type: "closing",
-      title: "Hazlo a tu manera.",
-      summary: cta || `Empieza hoy: ${firstPoint.toLowerCase()}.`,
+      title: "En resumen",
+      highlight,
+      summary: cta || "IA responsable hoy, confianza para el futuro.",
     },
   ];
 
-  const paletteName = String(formData.get("palette"));
-  currentPalette = palettes[paletteName] || palettes.sage;
-  card.style.setProperty("--card-bg", currentPalette.background);
-  card.style.setProperty("--card-accent", currentPalette.accent);
-  card.style.setProperty("--card-secondary", currentPalette.secondary);
+  firstPalette = String(formData.get("palette")) === "light" ? "light" : "dark";
   currentSlide = 0;
   renderSlide();
 }
@@ -69,28 +108,30 @@ function makeSlides() {
 function renderSlide() {
   const slide = slides[currentSlide];
   if (!slide) return;
+  applyPalette();
 
   if (slide.type === "cover") {
     content.innerHTML = `
-      <span class="post-kicker">Una idea para ti</span>
-      <h3 class="post-title">${escapeHTML(slide.title)}</h3>
-      <p class="post-summary">${escapeHTML(slide.summary)}</p>
-      <span class="post-decoration" aria-hidden="true">✳</span>`;
+      <span class="post-kicker">FARO · CONFIANZA DIGITAL</span>
+      <h3 class="post-title">${highlightedTitle(slide.title, slide.highlight)}</h3>
+      <hr class="post-rule" />
+      <p class="post-summary">${escapeHTML(slide.summary)}</p>`;
   } else if (slide.type === "point") {
     content.innerHTML = `
-      <span class="post-kicker">Un pequeño paso</span>
-      <span class="post-point-number">${slide.number}</span>
-      <h3 class="post-point-title">${escapeHTML(slide.title)}</h3>
-      <p class="post-point-copy">Los cambios que se quedan no tienen que ser enormes. Solo tienen que empezar.</p>`;
+      <span class="post-point-number">PUNTO CLAVE · ${slide.number}</span>
+      <h3 class="post-point-title">${highlightedTitle(slide.title, slide.highlight)}</h3>
+      <hr class="post-rule" />`;
   } else {
     content.innerHTML = `
-      <span class="post-kicker">Para llevar contigo</span>
-      <h3 class="post-title">${escapeHTML(slide.title)}</h3>
-      <p class="post-summary">${escapeHTML(slide.summary)}</p>
-      <span class="post-decoration" aria-hidden="true">↗</span>`;
+      <span class="post-kicker">PARA LLEVAR CONTIGO</span>
+      <h3 class="post-title">${highlightedTitle(slide.title, slide.highlight)}</h3>
+      <hr class="post-rule" />
+      <p class="post-summary">${escapeHTML(slide.summary)}</p>`;
   }
 
-  counter.textContent = `${String(currentSlide + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+  counter.textContent = currentSlide === 0
+    ? "DESLIZA →"
+    : `${String(currentSlide + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
   dots.replaceChildren(...slides.map((_, index) => {
     const dot = document.createElement("button");
     dot.type = "button";
@@ -110,6 +151,54 @@ function moveSlide(direction) {
   renderSlide();
 }
 
+function wrapText(context, text, maxWidth) {
+  const lines = [];
+  let line = "";
+  let start = 0;
+  for (const match of text.matchAll(/\S+/g)) {
+    const word = match[0];
+    const candidate = line ? `${line} ${word}` : word;
+    if (line && context.measureText(candidate).width > maxWidth) {
+      lines.push({ text: line, start });
+      line = word;
+      start = match.index;
+    } else {
+      if (!line) start = match.index;
+      line = candidate;
+    }
+  }
+  if (line) lines.push({ text: line, start });
+  return lines;
+}
+
+function drawTitleLine(context, line, title, phrase, x, y, fontSize) {
+  const phraseStart = phrase ? title.toLocaleLowerCase().indexOf(phrase.toLocaleLowerCase()) : -1;
+  const phraseEnd = phraseStart < 0 ? -1 : phraseStart + phrase.length;
+  const lineEnd = line.start + line.text.length;
+  const overlapStart = Math.max(line.start, phraseStart);
+  const overlapEnd = Math.min(lineEnd, phraseEnd);
+
+  context.font = `700 ${fontSize}px Montserrat, sans-serif`;
+  context.fillStyle = currentPalette.text;
+  if (overlapStart >= overlapEnd) {
+    context.fillText(line.text, x, y);
+    return;
+  }
+
+  const before = line.text.slice(0, overlapStart - line.start);
+  const highlighted = line.text.slice(overlapStart - line.start, overlapEnd - line.start);
+  const after = line.text.slice(overlapEnd - line.start);
+  context.fillText(before, x, y);
+  let nextX = x + context.measureText(before).width;
+  context.font = `italic 700 ${fontSize}px Montserrat, sans-serif`;
+  context.fillStyle = currentPalette.highlight;
+  context.fillText(highlighted, nextX, y);
+  nextX += context.measureText(highlighted).width;
+  context.font = `700 ${fontSize}px Montserrat, sans-serif`;
+  context.fillStyle = currentPalette.text;
+  context.fillText(after, nextX, y);
+}
+
 function downloadCurrentSlide() {
   const width = 1080;
   const height = 1350;
@@ -118,101 +207,79 @@ function downloadCurrentSlide() {
   canvas.height = height;
   const context = canvas.getContext("2d");
   const slide = slides[currentSlide];
-
-  context.fillStyle = currentPalette.background;
+  const background = context.createLinearGradient(0, 0, 0, height);
+  background.addColorStop(0, currentPalette.background);
+  background.addColorStop(0.42, currentPalette.background);
+  background.addColorStop(1, currentPalette.backgroundEnd);
+  context.fillStyle = background;
   context.fillRect(0, 0, width, height);
+
   context.save();
-  context.globalAlpha = 0.18;
-  context.strokeStyle = currentPalette.accent;
+  context.globalAlpha = 0.13;
+  context.strokeStyle = currentPalette.rule;
   context.lineWidth = 2;
   for (let radius = 150; radius <= 270; radius += 44) {
     context.beginPath();
-    context.arc(1030, 1120, radius, 0, Math.PI * 2);
+    context.arc(1050, 1120, radius, 0, Math.PI * 2);
     context.stroke();
   }
   context.restore();
 
-  context.fillStyle = currentPalette.accent;
-  context.font = "700 30px 'DM Sans', sans-serif";
-  context.fillText("✳  buenamente", 82, 102);
-  context.textAlign = "right";
-  context.globalAlpha = 0.65;
-  context.font = "500 24px 'DM Sans', sans-serif";
-  context.fillText(`${String(currentSlide + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`, 998, 102);
-  context.globalAlpha = 1;
-  context.textAlign = "left";
+  if (logo.complete && logo.naturalWidth) {
+    context.drawImage(logo, 88, 137, 244, 157);
+  }
 
+  const title = slide.title;
   const isPoint = slide.type === "point";
-  const isCover = slide.type === "cover";
-  const title = isCover ? slide.title : slide.title;
-  let y = 390;
+  let y = isPoint ? 430 : slide.type === "cover" ? 390 : 450;
+  const fontSize = isPoint ? 78 : 82;
+  const titleFont = `700 ${fontSize}px Montserrat, sans-serif`;
+  context.fillStyle = currentPalette.muted;
+  context.font = "700 25px Lato, sans-serif";
 
-  context.fillStyle = currentPalette.secondary;
-  context.font = "700 24px 'DM Sans', sans-serif";
-  context.letterSpacing = "4px";
-  context.fillText(isCover ? "UNA IDEA PARA TI" : isPoint ? "UN PEQUEÑO PASO" : "PARA LLEVAR CONTIGO", 82, y);
-  y += 86;
+  const kicker = isPoint
+    ? `PUNTO CLAVE · ${slide.number}`
+    : slide.type === "cover"
+      ? "FARO · CONFIANZA DIGITAL"
+      : "PARA LLEVAR CONTIGO";
+  context.fillText(kicker, 88, y);
+  y += isPoint ? 72 : 82;
 
-  if (isPoint) {
-    context.font = "600 150px 'Playfair Display', Georgia, serif";
-    context.fillText(slide.number, 82, y + 42);
-    y += 115;
-  }
+  context.font = titleFont;
+  const titleLines = wrapText(context, title, 900);
+  titleLines.forEach((line, index) => {
+    drawTitleLine(context, line, title, slide.highlight, 88, y + index * 98, fontSize);
+  });
+  y += titleLines.length * 98 + 10;
 
-  context.fillStyle = currentPalette.accent;
-  context.font = `600 ${isPoint ? 94 : 104}px 'Playfair Display', Georgia, serif`;
-  context.letterSpacing = "-2px";
-  const maxWidth = 890;
-  const words = title.split(/\s+/);
-  const lines = [];
-  let line = "";
-  for (const word of words) {
-    const candidate = line ? `${line} ${word}` : word;
-    if (context.measureText(candidate).width > maxWidth && line) {
-      lines.push(line);
-      line = word;
-    } else {
-      line = candidate;
-    }
-  }
-  if (line) lines.push(line);
-  lines.forEach((text, index) => context.fillText(text, 82, y + index * (isPoint ? 112 : 120)));
-  y += lines.length * (isPoint ? 112 : 120) + 35;
-
-  const supportingText = isCover ? slide.summary : isPoint
-    ? "Los cambios que se quedan no tienen que ser enormes. Solo tienen que empezar."
-    : slide.summary;
-  if (supportingText) {
-    context.fillStyle = currentPalette.accent;
-    context.globalAlpha = 0.82;
-    context.font = "400 34px 'DM Sans', sans-serif";
-    const wordsForSummary = supportingText.split(/\s+/);
-    const summaryLines = [];
-    let summaryLine = "";
-    for (const word of wordsForSummary) {
-      const candidate = summaryLine ? `${summaryLine} ${word}` : word;
-      if (context.measureText(candidate).width > maxWidth && summaryLine) {
-        summaryLines.push(summaryLine);
-        summaryLine = word;
-      } else {
-        summaryLine = candidate;
-      }
-    }
-    if (summaryLine) summaryLines.push(summaryLine);
-    summaryLines.slice(0, 4).forEach((text, index) => context.fillText(text, 82, y + index * 49));
+  if (slide.type !== "point" && slide.summary) {
+    context.strokeStyle = currentPalette.muted;
+    context.globalAlpha = 0.65;
+    context.beginPath();
+    context.moveTo(88, y + 12);
+    context.lineTo(200, y + 12);
+    context.stroke();
     context.globalAlpha = 1;
+    y += 72;
+    context.fillStyle = currentPalette.muted;
+    context.font = "300 37px Lato, sans-serif";
+    const summaryLines = wrapText(context, slide.summary, 900);
+    summaryLines.slice(0, 5).forEach((line, index) => {
+      context.fillText(line.text, 88, y + index * 56);
+    });
   }
 
-  context.fillStyle = currentPalette.accent;
-  context.globalAlpha = 0.65;
-  context.font = "700 22px 'DM Sans', sans-serif";
-  context.letterSpacing = "3px";
-  context.fillText("IDEAS PARA VIVIR MEJOR", 82, 1272);
+  context.fillStyle = currentPalette.muted;
+  context.font = "300 25px Lato, sans-serif";
+  context.textAlign = "left";
+  context.fillText("www.faroconfianzadigital.com", 88, 1252);
   context.textAlign = "right";
-  context.font = "400 42px 'DM Sans', sans-serif";
-  context.letterSpacing = "0px";
-  context.fillText("↗", 998, 1273);
-  context.globalAlpha = 1;
+  context.font = "300 24px Lato, sans-serif";
+  context.fillText(
+    currentSlide === 0 ? "DESLIZA →" : `${String(currentSlide + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`,
+    994,
+    1252,
+  );
   context.textAlign = "left";
 
   canvas.toBlob((blob) => {
@@ -222,9 +289,9 @@ function downloadCurrentSlide() {
     }
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = `posteo-lamina-${String(currentSlide + 1).padStart(2, "0")}.png`;
+    link.download = `faro-lamina-${String(currentSlide + 1).padStart(2, "0")}.png`;
     link.click();
-    URL.revokeObjectURL(link.href);
+    window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }, "image/png");
 }
 
