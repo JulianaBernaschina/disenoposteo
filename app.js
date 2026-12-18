@@ -1,22 +1,11 @@
-const palettes = {
-  dark: {
-    background: "#0a1333",
-    backgroundEnd: "#2b4384",
-    text: "#e6e9fa",
-    muted: "#b6c4eb",
-    highlight: "#a4e6ed",
-    rule: "rgba(207, 220, 255, .18)",
-    logo: "./assets/faro-logo-light.png",
-  },
-  light: {
-    background: "#286e87",
-    backgroundEnd: "#4b96a8",
-    text: "#f3fbff",
-    muted: "#d7edf2",
-    highlight: "#a4e6ed",
-    rule: "rgba(225, 247, 250, .24)",
-    logo: "./assets/faro-logo-dark.png",
-  },
+const brandPalette = {
+  background: "#0a1333",
+  backgroundEnd: "#2b4384",
+  text: "#e6e9fa",
+  muted: "#b6c4eb",
+  highlight: "#a4e6ed",
+  rule: "rgba(207, 220, 255, .18)",
+  logo: "./assets/faro-logo-light.png",
 };
 
 const gradientPositions = {
@@ -75,7 +64,7 @@ const additionalIcons = [
 
 let slides = [];
 let currentSlide = 0;
-let currentPalette = palettes.dark;
+let currentPalette = brandPalette;
 
 function escapeHTML(value) {
   return value.replace(/[&<>"']/g, (character) => ({
@@ -94,8 +83,8 @@ function keepArticlesTogether(value) {
   );
 }
 
-function getPalette(index) {
-  return index % 2 === 0 ? palettes.dark : palettes.light;
+function getPalette() {
+  return brandPalette;
 }
 
 function updateSuggestions(editor, slide) {
@@ -138,7 +127,7 @@ function readSlides() {
 }
 
 function applyPalette(slide) {
-  currentPalette = getPalette(currentSlide);
+  currentPalette = getPalette();
   card.dataset.layout = slide.layout;
   content.dataset.layout = slide.layout;
   card.style.setProperty("--card-bg", currentPalette.background);
@@ -261,7 +250,7 @@ function createSlideSvg(slide, index, palette) {
   }
 
   if (slide.icon !== "none" && layout !== "list" && !isFinal) {
-    header += svgIcon(slide.icon, 910, titleY - 69, 58, palette.highlight);
+    header += svgIcon(slide.icon, 88, titleY - 140, 58, palette.highlight);
   }
 
   const titleMarkup = svgText(
@@ -353,7 +342,7 @@ function createSlideSvg(slide, index, palette) {
       <circle cx="${gradientPosition.x}" cy="${gradientPosition.y}" r="360" fill="url(#orb)"/>
       <circle cx="${ringsX}" cy="${ringsY}" r="325" fill="url(#rings)"/>
       <circle cx="${ringsX}" cy="${ringsY}" r="245" fill="none" stroke="${palette.highlight}" stroke-opacity=".12" stroke-width="2"/>
-      ${header}${titleMarkup}${rule}${contentMarkup}
+      <g transform="translate(0 40)">${header}${titleMarkup}${rule}${contentMarkup}</g>
     </svg>`;
 }
 
@@ -440,7 +429,7 @@ function jpegWith300Dpi(bytes) {
 }
 
 async function renderSlideJpeg(slide, index) {
-  const palette = getPalette(index);
+  const palette = getPalette();
   if (document.fonts?.ready) await document.fonts.ready;
 
   const artwork = new Image();
