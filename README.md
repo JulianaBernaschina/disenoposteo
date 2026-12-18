@@ -4,6 +4,6 @@ Posteo convierte ideas en carruseles editables con la identidad visual de FARO C
 
 ## Usar la app
 
-Abre `index.html` en un navegador moderno. Empieza con cinco láminas, agrega o elimina láminas (de 2 a 10) y edita cada una por separado. Elige su distribución (carátula, título y texto, listado o cierre), ícono, peso tipográfico y lugar del degradado. Todas las láminas conservan el mismo azul. El cierre usa cuatro íconos alineados con sus conceptos, además de un título y un texto breve. La vista previa se actualiza al escribir. Exporta todo el carrusel como un ZIP con JPG en orden, resolución 1080 × 1350 y metadatos de 300 ppp.
+Abre `index.html` en un navegador moderno. Empieza con cinco láminas, agrega o elimina láminas (de 2 a 10) y edita cada una por separado. Elige su distribución (carátula, título y texto, listado o cierre), ícono, peso tipográfico y lugar del degradado. En los listados puedes escoger un ícono distinto para cada elemento; las filas incluyen más separación para evitar que texto y divisores se encimen. Todas las láminas conservan el mismo azul. El cierre usa cuatro íconos alineados con sus conceptos, además de un título y un texto breve. La vista previa se actualiza al escribir. Exporta todo el carrusel como un ZIP con JPG en orden, resolución 1080 × 1350 y metadatos de 300 ppp.
 
 No necesita instalación, dependencias ni backend. La tipografía web puede requerir conexión a internet; se usan fuentes de respaldo cuando no está disponible.
