@@ -9,12 +9,12 @@ const palettes = {
     logo: "./assets/faro-logo-light.png",
   },
   light: {
-    background: "#f6f8fd",
-    backgroundEnd: "#e1eafa",
-    text: "#172958",
-    muted: "#46577e",
-    highlight: "#125f7a",
-    rule: "rgba(23, 41, 88, .18)",
+    background: "#286e87",
+    backgroundEnd: "#4b96a8",
+    text: "#f3fbff",
+    muted: "#d7edf2",
+    highlight: "#75bfd0",
+    rule: "rgba(225, 247, 250, .24)",
     logo: "./assets/faro-logo-dark.png",
   },
 };
@@ -50,6 +50,7 @@ const exportStatus = document.querySelector("#export-status");
 const addSlideButton = document.querySelector("#add-slide");
 const slideCountLabel = document.querySelector("#slide-count-label");
 const slideCountTag = document.querySelector("#slide-count-tag");
+const exportLabel = document.querySelector("#export-label");
 const measureContext = document.createElement("canvas").getContext("2d");
 let slideEditors = [...document.querySelectorAll(".slide-editor")];
 const additionalIcons = [
@@ -218,6 +219,7 @@ function syncSlideEditorControls() {
   addSlideButton.disabled = slideEditors.length >= 10;
   slideCountLabel.textContent = `${slideEditors.length} láminas · editable`;
   slideCountTag.textContent = `${slideEditors.length} LÁMINAS · 4:5`;
+  exportLabel.textContent = `Exportar las ${slideEditors.length} láminas (.ZIP)`;
 }
 
 function svgIcon(name, x, y, size, color) {

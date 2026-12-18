@@ -163,9 +163,9 @@ select { min-height: 37px; padding: 8px 10px; cursor: pointer; }
 .dark-swatch i:nth-child(1) { background: #09122f; }
 .dark-swatch i:nth-child(2) { background: #182b60; }
 .dark-swatch i:nth-child(3) { background: #31498c; }
-.light-swatch i:nth-child(1) { background: #f6f8fd; }
-.light-swatch i:nth-child(2) { background: #e4ecfa; }
-.light-swatch i:nth-child(3) { background: #172958; }
+.light-swatch i:nth-child(1) { background: #286e87; }
+.light-swatch i:nth-child(2) { background: #3e899e; }
+.light-swatch i:nth-child(3) { background: #d6edf1; }
 
 .generate-button {
   display: flex;
