@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Convierte tus ideas en carruseles de Instagram claros, coherentes y listos para compartir."
+      content="Crea carruseles de Instagram con la identidad visual de FARO Confianza Digital."
     />
     <title>Posteo — Ideas que se ven bien</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;1,700&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,800&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./styles.css" />
@@ -22,50 +22,49 @@
         <span class="brand-mark" aria-hidden="true">p.</span>
         <span>posteo<span class="brand-period">.</span></span>
       </a>
-      <div class="topbar-note"><span class="status-dot"></span> Tu estudio creativo</div>
+      <div class="topbar-note"><span class="status-dot"></span> FARO · Confianza digital</div>
     </header>
 
     <main class="workspace">
       <section class="editor-panel" aria-labelledby="editor-title">
         <div class="eyebrow"><span>01</span> Crea tu contenido</div>
-        <h1 id="editor-title">Una buena idea<br />merece un buen <em>post.</em></h1>
-        <p class="intro">Danos la información. Nosotros le damos forma, ritmo y una identidad visual consistente.</p>
+        <h1 id="editor-title">Ideas claras.<br />Confianza <em>digital.</em></h1>
+        <p class="intro">Convierte tu información en un carrusel con el estilo de FARO: claro, profesional y coherente.</p>
 
         <form id="post-form">
           <label class="field-label" for="topic">¿De qué vamos a hablar?</label>
-          <input id="topic" name="topic" maxlength="60" value="Pequeños hábitos, grandes cambios" required />
+          <input id="topic" name="topic" maxlength="100" value="¿Quién dirige la adopción de IA en tu empresa?" required />
           <p class="field-hint">Será el titular principal de tu carrusel.</p>
 
+          <label class="field-label" for="highlight">Frase destacada <span class="optional">opcional</span></label>
+          <input id="highlight" name="highlight" maxlength="60" value="adopción de IA" />
+          <p class="field-hint">Se resalta en celeste y cursiva, como en la referencia.</p>
+
           <label class="field-label" for="summary">La idea en pocas palabras</label>
-          <textarea id="summary" name="summary" rows="3" maxlength="180">No necesitas cambiarlo todo para sentirte mejor. Empieza por algo pequeño y hazlo parte de tu día.</textarea>
+          <textarea id="summary" name="summary" rows="3" maxlength="240">Una dirección estratégica ayuda a adoptar inteligencia artificial de forma segura, responsable y sostenible.</textarea>
           <p class="field-hint">Una introducción breve para acompañar tu tema.</p>
 
           <label class="field-label" for="points">Puntos clave <span class="optional">uno por línea</span></label>
-          <textarea id="points" name="points" rows="4" maxlength="360">Prepara un vaso de agua antes de dormir
-Camina diez minutos después de almorzar
-Deja el móvil fuera de tu habitación</textarea>
+          <textarea id="points" name="points" rows="4" maxlength="480">Definir una estrategia de IA alineada con el negocio
+Gestionar riesgos y cumplimiento con ISO 42001
+Liderar la adopción y medir resultados</textarea>
           <p class="field-hint">Cada idea se convertirá en una lámina propia.</p>
 
           <label class="field-label" for="cta">Cierre o llamada a la acción</label>
-          <input id="cta" name="cta" maxlength="80" value="Guárdalo para empezar mañana." />
+          <input id="cta" name="cta" maxlength="100" value="IA responsable hoy, confianza para el futuro." />
 
           <fieldset class="palette-field">
-            <legend class="field-label">Elige tu paleta</legend>
+            <legend class="field-label">Color de inicio <span class="optional">se alternan en el carrusel</span></legend>
             <div class="palette-options">
               <label class="palette-choice">
-                <input type="radio" name="palette" value="sage" checked />
-                <span class="palette-swatch sage-swatch" aria-hidden="true"><i></i><i></i><i></i></span>
-                <span>Salvia</span>
+                <input type="radio" name="palette" value="dark" checked />
+                <span class="palette-swatch dark-swatch" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span>Oscuro</span>
               </label>
               <label class="palette-choice">
-                <input type="radio" name="palette" value="terracotta" />
-                <span class="palette-swatch terra-swatch" aria-hidden="true"><i></i><i></i><i></i></span>
-                <span>Terracota</span>
-              </label>
-              <label class="palette-choice">
-                <input type="radio" name="palette" value="ocean" />
-                <span class="palette-swatch ocean-swatch" aria-hidden="true"><i></i><i></i><i></i></span>
-                <span>Océano</span>
+                <input type="radio" name="palette" value="light" />
+                <span class="palette-swatch light-swatch" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span>Claro</span>
               </label>
             </div>
           </fieldset>
@@ -93,13 +92,12 @@ Deja el móvil fuera de tu habitación</textarea>
           <article class="post-card" id="post-card" aria-label="Vista previa de publicación de Instagram">
             <div class="post-grain" aria-hidden="true"></div>
             <div class="post-topline">
-              <span class="post-logo"><span class="logo-flower">✳</span> buenamente</span>
-              <span class="post-counter" id="post-counter">01 / 05</span>
+              <img class="post-logo" id="post-logo" src="./assets/faro-logo-light.png" alt="FARO Confianza Digital" />
             </div>
             <div class="post-content" id="post-content" aria-live="polite"></div>
             <div class="post-bottomline">
-              <span>IDEAS PARA VIVIR MEJOR</span>
-              <span class="post-arrow" aria-hidden="true">↗</span>
+              <span class="post-website">www.faroconfianzadigital.com</span>
+              <span class="post-counter" id="post-counter">DESLIZA →</span>
             </div>
           </article>
           <button class="nav-button next" type="button" aria-label="Lámina siguiente">
