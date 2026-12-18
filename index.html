@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Convierte tus ideas en carruseles de Instagram claros, coherentes y listos para compartir."
+    />
+    <title>Posteo — Ideas que se ven bien</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Posteo, inicio">
+        <span class="brand-mark" aria-hidden="true">p.</span>
+        <span>posteo<span class="brand-period">.</span></span>
+      </a>
+      <div class="topbar-note"><span class="status-dot"></span> Tu estudio creativo</div>
+    </header>
+
+    <main class="workspace">
+      <section class="editor-panel" aria-labelledby="editor-title">
+        <div class="eyebrow"><span>01</span> Crea tu contenido</div>
+        <h1 id="editor-title">Una buena idea<br />merece un buen <em>post.</em></h1>
+        <p class="intro">Danos la información. Nosotros le damos forma, ritmo y una identidad visual consistente.</p>
+
+        <form id="post-form">
+          <label class="field-label" for="topic">¿De qué vamos a hablar?</label>
+          <input id="topic" name="topic" maxlength="60" value="Pequeños hábitos, grandes cambios" required />
+          <p class="field-hint">Será el titular principal de tu carrusel.</p>
+
+          <label class="field-label" for="summary">La idea en pocas palabras</label>
+          <textarea id="summary" name="summary" rows="3" maxlength="180">No necesitas cambiarlo todo para sentirte mejor. Empieza por algo pequeño y hazlo parte de tu día.</textarea>
+          <p class="field-hint">Una introducción breve para acompañar tu tema.</p>
+
+          <label class="field-label" for="points">Puntos clave <span class="optional">uno por línea</span></label>
+          <textarea id="points" name="points" rows="4" maxlength="360">Prepara un vaso de agua antes de dormir
+Camina diez minutos después de almorzar
+Deja el móvil fuera de tu habitación</textarea>
+          <p class="field-hint">Cada idea se convertirá en una lámina propia.</p>
+
+          <label class="field-label" for="cta">Cierre o llamada a la acción</label>
+          <input id="cta" name="cta" maxlength="80" value="Guárdalo para empezar mañana." />
+
+          <fieldset class="palette-field">
+            <legend class="field-label">Elige tu paleta</legend>
+            <div class="palette-options">
+              <label class="palette-choice">
+                <input type="radio" name="palette" value="sage" checked />
+                <span class="palette-swatch sage-swatch" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span>Salvia</span>
+              </label>
+              <label class="palette-choice">
+                <input type="radio" name="palette" value="terracotta" />
+                <span class="palette-swatch terra-swatch" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span>Terracota</span>
+              </label>
+              <label class="palette-choice">
+                <input type="radio" name="palette" value="ocean" />
+                <span class="palette-swatch ocean-swatch" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span>Océano</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <button class="generate-button" type="submit">
+            <span>Actualizar carrusel</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" /></svg>
+          </button>
+        </form>
+      </section>
+
+      <section class="preview-panel" aria-labelledby="preview-title">
+        <div class="preview-heading">
+          <div>
+            <div class="eyebrow"><span>02</span> Tu vista previa</div>
+            <h2 id="preview-title">Así se verá en Instagram</h2>
+          </div>
+          <span class="format-tag">CARRUSEL · 4:5</span>
+        </div>
+
+        <div class="preview-stage">
+          <button class="nav-button previous" type="button" aria-label="Lámina anterior">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 4-6 6 6 6" /></svg>
+          </button>
+          <article class="post-card" id="post-card" aria-label="Vista previa de publicación de Instagram">
+            <div class="post-grain" aria-hidden="true"></div>
+            <div class="post-topline">
+              <span class="post-logo"><span class="logo-flower">✳</span> buenamente</span>
+              <span class="post-counter" id="post-counter">01 / 05</span>
+            </div>
+            <div class="post-content" id="post-content" aria-live="polite"></div>
+            <div class="post-bottomline">
+              <span>IDEAS PARA VIVIR MEJOR</span>
+              <span class="post-arrow" aria-hidden="true">↗</span>
+            </div>
+          </article>
+          <button class="nav-button next" type="button" aria-label="Lámina siguiente">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 4 6 6-6 6" /></svg>
+          </button>
+        </div>
+
+        <div class="preview-controls">
+          <div class="slide-dots" id="slide-dots" aria-label="Seleccionar lámina"></div>
+          <button class="download-button" id="download-button" type="button">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m-4-4 4 4 4-4M4 14v3h12v-3" /></svg>
+            Descargar lámina
+          </button>
+        </div>
+        <p class="preview-footnote">Tip: recorre las láminas y descarga cada una para publicar tu carrusel completo.</p>
+      </section>
+    </main>
+    <script src="./app.js"></script>
+  </body>
+</html>
