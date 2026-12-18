@@ -14,7 +14,7 @@ const gradientPositions = {
   "top-right": { x: 920, y: 320 },
   "center-left": { x: 260, y: 700 },
   center: { x: 540, y: 700 },
-  "center-right": { x: 920, y: 730 },
+  "center-right": { x: 800, y: 580 },
   "bottom-left": { x: 260, y: 1030 },
   "bottom-center": { x: 540, y: 1030 },
   "bottom-right": { x: 920, y: 1030 },
@@ -234,29 +234,20 @@ function svgText(lines, x, y, lineHeight, fontSize, weight, color, fontFamily, t
 function createSlideSvg(slide, index, palette) {
   const layout = slide.layout;
   const isFinal = layout === "final";
-  const hasLeadingIcon = slide.icon !== "none" && layout !== "list" && !isFinal;
-  const contentX = hasLeadingIcon ? 164 : 88;
-  const contentWidth = 1080 - contentX - 88;
+  const hasBodyIcon = slide.icon !== "none" && layout !== "list" && !isFinal;
+  const contentX = 88;
+  const contentWidth = 900;
   const gradientPosition = gradientPositions[slide.gradientPosition] || gradientPositions["center-right"];
-  const ringsX = gradientPosition.x + 160;
-  const ringsY = gradientPosition.y + 380;
   const title = keepArticlesTogether(slide.title);
   const headingSize = layout === "list" ? 77 : isFinal ? 78 : 83;
   const headingLineHeight = layout === "list" ? 91 : 90;
   measureContext.font = `${slide.weight} ${headingSize}px Barlow, sans-serif`;
   const titleLines = wrapText(measureContext, title, contentWidth);
-  let titleY = layout === "cover" ? 455 : isFinal ? 500 : layout === "list" ? 390 : 435;
+  let titleY = layout === "cover" ? 455 : isFinal ? 500 : layout === "list" ? 410 : 435;
   let header = "";
 
   if (layout === "text") {
     header = `<text x="${contentX}" y="360" fill="${palette.muted}" font-family="Montserrat, sans-serif" font-size="24" font-weight="600" letter-spacing="3">IDEA CLAVE</text>`;
-  }
-
-  if (hasLeadingIcon) {
-    const iconSize = 48;
-    const iconY = titleY + ((titleLines.length - 1) * headingLineHeight) / 2 -
-      headingSize * 0.4 - iconSize / 2;
-    header += svgIcon(slide.icon, 88, iconY, iconSize, palette.highlight);
   }
 
   const titleMarkup = svgText(
@@ -318,11 +309,19 @@ function createSlideSvg(slide, index, palette) {
     }).join("");
     if (!items.length) contentMarkup = `<text x="88" y="${y}" fill="${palette.muted}" font-family="Barlow, sans-serif" font-size="36">Agrega elementos, uno por línea.</text>`;
   } else if (slide.body) {
-    const bodySize = 39;
-    const bodyLineHeight = 55;
+    const bodySize = layout === "cover" ? 36 : 39;
+    const bodyLineHeight = layout === "cover" ? 46 : 55;
+    const bodyX = hasBodyIcon ? 160 : contentX;
+    const bodyWidth = 1080 - bodyX - 88;
+    const bodyY = ruleY + (layout === "cover" ? 195 : 70);
     measureContext.font = `300 ${bodySize}px Barlow, sans-serif`;
-    const bodyLines = wrapText(measureContext, keepArticlesTogether(slide.body), contentWidth);
-    contentMarkup = svgText(bodyLines, contentX, ruleY + 70, bodyLineHeight, bodySize, 300, palette.muted, "Barlow, sans-serif");
+    const bodyLines = wrapText(measureContext, keepArticlesTogether(slide.body), bodyWidth);
+    const bodyMarkup = svgText(bodyLines, bodyX, bodyY, bodyLineHeight, bodySize, 300, palette.muted, "Barlow, sans-serif");
+    const iconSize = 44;
+    const iconY = bodyY + ((bodyLines.length - 1) * bodyLineHeight) / 2 -
+      bodySize * 0.4 - iconSize / 2;
+    const bodyIcon = hasBodyIcon ? svgIcon(slide.icon, 88, iconY, iconSize, palette.highlight) : "";
+    contentMarkup = `${bodyIcon}${bodyMarkup}`;
   }
 
   return `
@@ -333,22 +332,15 @@ function createSlideSvg(slide, index, palette) {
           <stop offset="42%" stop-color="${palette.background}"/>
           <stop offset="100%" stop-color="${palette.backgroundEnd}"/>
         </linearGradient>
-        <radialGradient id="orb" cx="70%" cy="35%" r="65%">
-          <stop offset="0%" stop-color="${palette.highlight}" stop-opacity=".22"/>
-          <stop offset="55%" stop-color="${palette.highlight}" stop-opacity=".09"/>
+        <radialGradient id="orb" cx="50%" cy="50%" r="65%">
+          <stop offset="0%" stop-color="${palette.highlight}" stop-opacity=".18"/>
+          <stop offset="45%" stop-color="${palette.highlight}" stop-opacity=".08"/>
           <stop offset="100%" stop-color="${palette.highlight}" stop-opacity="0"/>
-        </radialGradient>
-        <radialGradient id="rings">
-          <stop offset="54%" stop-color="${palette.highlight}" stop-opacity="0"/>
-          <stop offset="59%" stop-color="${palette.highlight}" stop-opacity=".24"/>
-          <stop offset="66%" stop-color="${palette.highlight}" stop-opacity="0"/>
         </radialGradient>
       </defs>
       <rect width="1080" height="1350" fill="url(#background)"/>
-      <circle cx="${gradientPosition.x}" cy="${gradientPosition.y}" r="360" fill="url(#orb)"/>
-      <circle cx="${ringsX}" cy="${ringsY}" r="325" fill="url(#rings)"/>
-      <circle cx="${ringsX}" cy="${ringsY}" r="245" fill="none" stroke="${palette.highlight}" stroke-opacity=".12" stroke-width="2"/>
-      <g transform="translate(0 60)">${header}${titleMarkup}${rule}${contentMarkup}</g>
+      <circle cx="${gradientPosition.x}" cy="${gradientPosition.y}" r="500" fill="url(#orb)"/>
+      ${header}${titleMarkup}${rule}${contentMarkup}
     </svg>`;
 }
 
