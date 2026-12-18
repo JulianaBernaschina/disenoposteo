@@ -34,7 +34,10 @@
         <form id="post-form">
           <div class="editor-heading">
             <span class="field-label">Contenido del carrusel</span>
-            <span class="field-hint">5 láminas · editable</span>
+            <div class="editor-actions">
+              <span class="field-hint" id="slide-count-label">5 láminas · editable</span>
+              <button class="add-slide" id="add-slide" type="button">+ Añadir</button>
+            </div>
           </div>
 
           <details class="slide-editor" data-slide-index="0" open>
@@ -215,7 +218,7 @@ Monitoreo, análisis y mejora continua</textarea>
             <div class="eyebrow"><span>02</span> Tu vista previa</div>
             <h2 id="preview-title">Así se verá en Instagram</h2>
           </div>
-          <span class="format-tag">5 LÁMINAS · 4:5</span>
+          <span class="format-tag" id="slide-count-tag">5 LÁMINAS · 4:5</span>
         </div>
 
         <div class="preview-stage">
