@@ -304,7 +304,7 @@ function createSlideSvg(slide, index, palette) {
   } else if (layout === "list") {
     const items = slide.body.split("\n").map((item) => keepArticlesTogether(item.trim())).filter(Boolean);
     const listBottom = 1080;
-    const listTop = ruleY + 68;
+    const listTop = ruleY + 26;
     let itemSize = items.length > 5 ? 31 : 37;
     let itemLineHeight;
     let dividerGap;
@@ -314,22 +314,24 @@ function createSlideSvg(slide, index, palette) {
 
     do {
       itemLineHeight = Math.round(itemSize * 1.3);
-      dividerGap = Math.max(14, Math.round(itemSize * 0.75));
-      rowGap = Math.max(16, Math.round(itemSize * 1.2));
+      dividerGap = itemSize <= 24 ? 12 : Math.max(14, Math.round(itemSize * 0.75));
+      rowGap = itemSize <= 24
+        ? Math.max(12, Math.round(itemSize * 0.8) + 6)
+        : Math.max(16, Math.round(itemSize * 1.2));
       measureContext.font = `${slide.weight} ${itemSize}px Barlow, sans-serif`;
       rows = items.map((item) => wrapText(measureContext, item, 810));
       totalHeight = rows.reduce((height, itemLines, itemIndex) => {
         const textHeight = (itemLines.length - 1) * itemLineHeight;
         return height + textHeight + (itemIndex < rows.length - 1 ? dividerGap + rowGap : 0);
       }, 0);
-      if (listBottom - totalHeight >= listTop || itemSize === 20) break;
+      if (listBottom - totalHeight - itemSize * 0.8 >= listTop || itemSize === 18) break;
       itemSize -= 1;
-    } while (itemSize >= 20);
+    } while (itemSize >= 18);
 
     let y = listBottom - totalHeight;
     contentMarkup = rows.map((itemLines, itemIndex) => {
       const markerSize = Math.min(24, itemSize);
-      const iconSize = Math.max(24, Math.round(itemSize * 1.05));
+      const iconSize = Math.max(18, Math.round(itemSize * 1.05));
       const marker = slide.icon === "none"
         ? `<text x="88" y="${y}" fill="${palette.muted}" font-family="Montserrat, sans-serif" font-size="${markerSize}">${String(itemIndex + 1).padStart(2, "0")}</text>`
         : svgIcon(slide.icon, 88, y - iconSize * 0.85, iconSize, palette.highlight);
