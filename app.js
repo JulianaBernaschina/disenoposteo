@@ -234,6 +234,9 @@ function svgText(lines, x, y, lineHeight, fontSize, weight, color, fontFamily, t
 function createSlideSvg(slide, index, palette) {
   const layout = slide.layout;
   const isFinal = layout === "final";
+  const hasLeadingIcon = slide.icon !== "none" && layout !== "list" && !isFinal;
+  const contentX = hasLeadingIcon ? 164 : 88;
+  const contentWidth = 1080 - contentX - 88;
   const gradientPosition = gradientPositions[slide.gradientPosition] || gradientPositions["center-right"];
   const ringsX = gradientPosition.x + 160;
   const ringsY = gradientPosition.y + 380;
@@ -241,21 +244,24 @@ function createSlideSvg(slide, index, palette) {
   const headingSize = layout === "list" ? 77 : isFinal ? 78 : 83;
   const headingLineHeight = layout === "list" ? 91 : 90;
   measureContext.font = `${slide.weight} ${headingSize}px Barlow, sans-serif`;
-  const titleLines = wrapText(measureContext, title, 900);
+  const titleLines = wrapText(measureContext, title, contentWidth);
   let titleY = layout === "cover" ? 455 : isFinal ? 500 : layout === "list" ? 390 : 435;
   let header = "";
 
   if (layout === "text") {
-    header = `<text x="88" y="360" fill="${palette.muted}" font-family="Montserrat, sans-serif" font-size="24" font-weight="600" letter-spacing="3">IDEA CLAVE</text>`;
+    header = `<text x="${contentX}" y="360" fill="${palette.muted}" font-family="Montserrat, sans-serif" font-size="24" font-weight="600" letter-spacing="3">IDEA CLAVE</text>`;
   }
 
-  if (slide.icon !== "none" && layout !== "list" && !isFinal) {
-    header += svgIcon(slide.icon, 88, titleY - 140, 58, palette.highlight);
+  if (hasLeadingIcon) {
+    const iconSize = 48;
+    const iconY = titleY + ((titleLines.length - 1) * headingLineHeight) / 2 -
+      headingSize * 0.4 - iconSize / 2;
+    header += svgIcon(slide.icon, 88, iconY, iconSize, palette.highlight);
   }
 
   const titleMarkup = svgText(
     titleLines,
-    88,
+    contentX,
     titleY,
     headingLineHeight,
     headingSize,
@@ -271,7 +277,7 @@ function createSlideSvg(slide, index, palette) {
     : titleY + (titleLines.length - 1) * headingLineHeight + (layout === "cover" ? 80 : 58);
   const rule = isFinal
     ? ""
-    : `<line x1="88" y1="${ruleY}" x2="200" y2="${ruleY}" stroke="${palette.muted}" stroke-opacity=".65" stroke-width="2"/>`;
+    : `<line x1="${contentX}" y1="${ruleY}" x2="${contentX + 112}" y2="${ruleY}" stroke="${palette.muted}" stroke-opacity=".65" stroke-width="2"/>`;
   let contentMarkup = "";
 
   if (isFinal) {
@@ -315,8 +321,8 @@ function createSlideSvg(slide, index, palette) {
     const bodySize = 39;
     const bodyLineHeight = 55;
     measureContext.font = `300 ${bodySize}px Barlow, sans-serif`;
-    const bodyLines = wrapText(measureContext, keepArticlesTogether(slide.body), 900);
-    contentMarkup = svgText(bodyLines, 88, ruleY + 70, bodyLineHeight, bodySize, 300, palette.muted, "Barlow, sans-serif");
+    const bodyLines = wrapText(measureContext, keepArticlesTogether(slide.body), contentWidth);
+    contentMarkup = svgText(bodyLines, contentX, ruleY + 70, bodyLineHeight, bodySize, 300, palette.muted, "Barlow, sans-serif");
   }
 
   return `
@@ -342,7 +348,7 @@ function createSlideSvg(slide, index, palette) {
       <circle cx="${gradientPosition.x}" cy="${gradientPosition.y}" r="360" fill="url(#orb)"/>
       <circle cx="${ringsX}" cy="${ringsY}" r="325" fill="url(#rings)"/>
       <circle cx="${ringsX}" cy="${ringsY}" r="245" fill="none" stroke="${palette.highlight}" stroke-opacity=".12" stroke-width="2"/>
-      <g transform="translate(0 40)">${header}${titleMarkup}${rule}${contentMarkup}</g>
+      <g transform="translate(0 60)">${header}${titleMarkup}${rule}${contentMarkup}</g>
     </svg>`;
 }
 
