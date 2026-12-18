@@ -231,6 +231,19 @@ function svgText(lines, x, y, lineHeight, fontSize, weight, color, fontFamily, t
   }).join("")}</text>`;
 }
 
+function layoutBodyText(text, width, maxFontSize, minFontSize, bottomY, minTopY) {
+  for (let fontSize = maxFontSize; fontSize >= minFontSize; fontSize -= 1) {
+    const lineHeight = Math.round(fontSize * 1.4);
+    measureContext.font = `300 ${fontSize}px Barlow, sans-serif`;
+    const lines = wrapText(measureContext, keepArticlesTogether(text), width);
+    const y = bottomY - (lines.length - 1) * lineHeight;
+    if (y - fontSize * 0.8 >= minTopY || fontSize === minFontSize) {
+      return { lines, fontSize, lineHeight, y };
+    }
+  }
+  return { lines: [], fontSize: minFontSize, lineHeight: minFontSize * 1.4, y: bottomY };
+}
+
 function createSlideSvg(slide, index, palette) {
   const layout = slide.layout;
   const isFinal = layout === "final";
@@ -272,12 +285,9 @@ function createSlideSvg(slide, index, palette) {
   let contentMarkup = "";
 
   if (isFinal) {
-    const bodySize = 36;
-    const bodyLineHeight = 50;
-    measureContext.font = `300 ${bodySize}px Barlow, sans-serif`;
-    const bodyLines = wrapText(measureContext, keepArticlesTogether(slide.body), 900);
-    const bodyY = titleY + titleLines.length * headingLineHeight + 42;
-    const bodyMarkup = svgText(bodyLines, 88, bodyY, bodyLineHeight, bodySize, 300, palette.muted, "Barlow, sans-serif");
+    const titleBottom = titleY + (titleLines.length - 1) * headingLineHeight + headingSize;
+    const bodyLayout = layoutBodyText(slide.body, 900, 36, 24, 810, titleBottom + 32);
+    const bodyMarkup = svgText(bodyLayout.lines, 88, bodyLayout.y, bodyLayout.lineHeight, bodyLayout.fontSize, 300, palette.muted, "Barlow, sans-serif");
     const values = [
       ["shield", "Confianza"],
       ["balance", "Ética"],
@@ -293,34 +303,54 @@ function createSlideSvg(slide, index, palette) {
     contentMarkup = `${bodyMarkup}<line x1="88" y1="865" x2="992" y2="865" stroke="${palette.rule}" stroke-width="2"/>${icons}`;
   } else if (layout === "list") {
     const items = slide.body.split("\n").map((item) => keepArticlesTogether(item.trim())).filter(Boolean);
-    const itemSize = items.length > 5 ? 31 : 37;
-    const itemLineHeight = items.length > 5 ? 39 : 48;
-    measureContext.font = `${slide.weight} ${itemSize}px Barlow, sans-serif`;
-    let y = ruleY + 68;
-    contentMarkup = items.map((item, itemIndex) => {
-      const itemLines = wrapText(measureContext, item, 810);
+    const listBottom = 1080;
+    const listTop = ruleY + 68;
+    let itemSize = items.length > 5 ? 31 : 37;
+    let itemLineHeight;
+    let dividerGap;
+    let rowGap;
+    let rows;
+    let totalHeight;
+
+    do {
+      itemLineHeight = Math.round(itemSize * 1.3);
+      dividerGap = Math.max(14, Math.round(itemSize * 0.75));
+      rowGap = Math.max(16, Math.round(itemSize * 1.2));
+      measureContext.font = `${slide.weight} ${itemSize}px Barlow, sans-serif`;
+      rows = items.map((item) => wrapText(measureContext, item, 810));
+      totalHeight = rows.reduce((height, itemLines, itemIndex) => {
+        const textHeight = (itemLines.length - 1) * itemLineHeight;
+        return height + textHeight + (itemIndex < rows.length - 1 ? dividerGap + rowGap : 0);
+      }, 0);
+      if (listBottom - totalHeight >= listTop || itemSize === 20) break;
+      itemSize -= 1;
+    } while (itemSize >= 20);
+
+    let y = listBottom - totalHeight;
+    contentMarkup = rows.map((itemLines, itemIndex) => {
+      const markerSize = Math.min(24, itemSize);
+      const iconSize = Math.max(24, Math.round(itemSize * 1.05));
       const marker = slide.icon === "none"
-        ? `<text x="88" y="${y}" fill="${palette.muted}" font-family="Montserrat, sans-serif" font-size="24">${String(itemIndex + 1).padStart(2, "0")}</text>`
-        : svgIcon(slide.icon, 88, y - 33, 39, palette.highlight);
+        ? `<text x="88" y="${y}" fill="${palette.muted}" font-family="Montserrat, sans-serif" font-size="${markerSize}">${String(itemIndex + 1).padStart(2, "0")}</text>`
+        : svgIcon(slide.icon, 88, y - iconSize * 0.85, iconSize, palette.highlight);
       const text = svgText(itemLines, 155, y, itemLineHeight, itemSize, slide.weight, palette.muted, "Barlow, sans-serif");
       const lastLineY = y + (itemLines.length - 1) * itemLineHeight;
-      const divider = `<line x1="88" y1="${lastLineY + 34}" x2="992" y2="${lastLineY + 34}" stroke="${palette.rule}" stroke-width="2"/>`;
-      y += itemLines.length * itemLineHeight + 29;
+      const divider = itemIndex < rows.length - 1
+        ? `<line x1="88" y1="${lastLineY + dividerGap}" x2="992" y2="${lastLineY + dividerGap}" stroke="${palette.rule}" stroke-width="2"/>`
+        : "";
+      y = lastLineY + dividerGap + rowGap;
       return `${marker}${text}${divider}`;
     }).join("");
-    if (!items.length) contentMarkup = `<text x="88" y="${y}" fill="${palette.muted}" font-family="Barlow, sans-serif" font-size="36">Agrega elementos, uno por línea.</text>`;
+    if (!items.length) contentMarkup = `<text x="88" y="${listBottom}" fill="${palette.muted}" font-family="Barlow, sans-serif" font-size="36">Agrega elementos, uno por línea.</text>`;
   } else if (slide.body) {
-    const bodySize = layout === "cover" ? 36 : 39;
-    const bodyLineHeight = layout === "cover" ? 46 : 55;
     const bodyX = hasBodyIcon ? 160 : contentX;
     const bodyWidth = 1080 - bodyX - 88;
-    const bodyY = ruleY + (layout === "cover" ? 195 : 70);
-    measureContext.font = `300 ${bodySize}px Barlow, sans-serif`;
-    const bodyLines = wrapText(measureContext, keepArticlesTogether(slide.body), bodyWidth);
-    const bodyMarkup = svgText(bodyLines, bodyX, bodyY, bodyLineHeight, bodySize, 300, palette.muted, "Barlow, sans-serif");
+    const bodyBottom = layout === "cover" ? 1040 : 1110;
+    const bodyLayout = layoutBodyText(slide.body, bodyWidth, layout === "cover" ? 36 : 39, 24, bodyBottom, ruleY + 38);
+    const bodyMarkup = svgText(bodyLayout.lines, bodyX, bodyLayout.y, bodyLayout.lineHeight, bodyLayout.fontSize, 300, palette.muted, "Barlow, sans-serif");
     const iconSize = 44;
-    const iconY = bodyY + ((bodyLines.length - 1) * bodyLineHeight) / 2 -
-      bodySize * 0.4 - iconSize / 2;
+    const iconY = bodyLayout.y + ((bodyLayout.lines.length - 1) * bodyLayout.lineHeight) / 2 -
+      bodyLayout.fontSize * 0.4 - iconSize / 2;
     const bodyIcon = hasBodyIcon ? svgIcon(slide.icon, 88, iconY, iconSize, palette.highlight) : "";
     contentMarkup = `${bodyIcon}${bodyMarkup}`;
   }
