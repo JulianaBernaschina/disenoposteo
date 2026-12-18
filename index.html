@@ -29,32 +29,164 @@
       <section class="editor-panel" aria-labelledby="editor-title">
         <div class="eyebrow"><span>01</span> Crea tu contenido</div>
         <h1 id="editor-title">Ideas claras.<br />Confianza <em>digital.</em></h1>
-        <p class="intro">Convierte tu información en un carrusel con el estilo de FARO: claro, profesional y coherente.</p>
+        <p class="intro">Arma cinco láminas con la identidad visual de FARO. Edita cada una y mira los cambios al instante.</p>
 
         <form id="post-form">
-          <label class="field-label" for="topic">¿De qué vamos a hablar?</label>
-          <input id="topic" name="topic" maxlength="100" value="¿Quién dirige la adopción de IA en tu empresa?" required />
-          <p class="field-hint">Será el titular principal de tu carrusel.</p>
+          <div class="editor-heading">
+            <span class="field-label">Contenido del carrusel</span>
+            <span class="field-hint">5 láminas · editable</span>
+          </div>
 
-          <label class="field-label" for="highlight">Frase destacada <span class="optional">opcional</span></label>
-          <input id="highlight" name="highlight" maxlength="60" value="adopción de IA" />
-          <p class="field-hint">Se resalta en celeste y cursiva, como en la referencia.</p>
+          <details class="slide-editor" data-slide-index="0" open>
+            <summary><span>Lámina 1</span><span class="slide-kind">Carátula</span></summary>
+            <div class="slide-fields">
+              <label class="field-label">Distribución
+                <select data-field="layout">
+                  <option value="cover" selected>Carátula</option>
+                  <option value="text">Título y texto</option>
+                  <option value="list">Listado</option>
+                  <option value="final">Cierre</option>
+                </select>
+              </label>
+              <label class="field-label">Título
+                <textarea data-field="title" rows="2" maxlength="110" spellcheck="true">¿Quién dirige la adopción de inteligencia artificial en tu empresa?</textarea>
+              </label>
+              <label class="field-label compact-field">Frase celeste <span class="optional">opcional</span>
+                <input data-field="highlight" maxlength="60" value="inteligencia artificial" spellcheck="true" />
+              </label>
+              <label class="field-label">Texto o bajada
+                <textarea data-field="body" rows="2" maxlength="220" spellcheck="true">Dirección de Inteligencia Artificial como servicio.</textarea>
+              </label>
+              <div class="field-row">
+                <label class="field-label">Ícono
+                  <select data-field="icon">
+                    <option value="none">Sin ícono</option><option value="bulb" selected>Idea</option><option value="shield">Escudo</option><option value="people">Personas</option><option value="balance">Balance</option><option value="cycle">Ciclo</option><option value="check">Check</option>
+                  </select>
+                </label>
+                <label class="field-label">Tipografía
+                  <select data-field="weight"><option value="700" selected>Bold</option><option value="400">Regular</option></select>
+                </label>
+              </div>
+              <p class="slide-suggestion" aria-live="polite"></p>
+            </div>
+          </details>
 
-          <label class="field-label" for="summary">La idea en pocas palabras</label>
-          <textarea id="summary" name="summary" rows="3" maxlength="240">Una dirección estratégica ayuda a adoptar inteligencia artificial de forma segura, responsable y sostenible.</textarea>
-          <p class="field-hint">Una introducción breve para acompañar tu tema.</p>
+          <details class="slide-editor" data-slide-index="1">
+            <summary><span>Lámina 2</span><span class="slide-kind">Título y texto</span></summary>
+            <div class="slide-fields">
+              <label class="field-label">Distribución
+                <select data-field="layout"><option value="cover">Carátula</option><option value="text" selected>Título y texto</option><option value="list">Listado</option><option value="final">Cierre</option></select>
+              </label>
+              <label class="field-label">Título
+                <textarea data-field="title" rows="2" maxlength="110" spellcheck="true">Usar IA no es tener una estrategia de IA</textarea>
+              </label>
+              <label class="field-label compact-field">Frase celeste <span class="optional">opcional</span>
+                <input data-field="highlight" maxlength="60" value="no es tener una estrategia" spellcheck="true" />
+              </label>
+              <label class="field-label">Texto o puntos <span class="optional">uno por línea</span>
+                <textarea data-field="body" rows="3" maxlength="300" spellcheck="true">No se trata solo de incorporar herramientas, sino de crear una capacidad organizacional que genere valor de manera segura, responsable y sostenible.</textarea>
+              </label>
+              <div class="field-row">
+                <label class="field-label">Ícono
+                  <select data-field="icon"><option value="none">Sin ícono</option><option value="bulb">Idea</option><option value="shield" selected>Escudo</option><option value="people">Personas</option><option value="balance">Balance</option><option value="cycle">Ciclo</option><option value="check">Check</option></select>
+                </label>
+                <label class="field-label">Tipografía
+                  <select data-field="weight"><option value="700" selected>Bold</option><option value="400">Regular</option></select>
+                </label>
+              </div>
+              <p class="slide-suggestion" aria-live="polite"></p>
+            </div>
+          </details>
 
-          <label class="field-label" for="points">Puntos clave <span class="optional">uno por línea</span></label>
-          <textarea id="points" name="points" rows="4" maxlength="480">Definir una estrategia de IA alineada con el negocio
-Gestionar riesgos y cumplimiento con ISO 42001
-Liderar la adopción y medir resultados</textarea>
-          <p class="field-hint">Cada idea se convertirá en una lámina propia.</p>
+          <details class="slide-editor" data-slide-index="2">
+            <summary><span>Lámina 3</span><span class="slide-kind">Listado</span></summary>
+            <div class="slide-fields">
+              <label class="field-label">Distribución
+                <select data-field="layout"><option value="cover">Carátula</option><option value="text">Título y texto</option><option value="list" selected>Listado</option><option value="final">Cierre</option></select>
+              </label>
+              <label class="field-label">Título
+                <textarea data-field="title" rows="2" maxlength="110" spellcheck="true">¿Cómo funciona?</textarea>
+              </label>
+              <label class="field-label compact-field">Frase celeste <span class="optional">opcional</span>
+                <input data-field="highlight" maxlength="60" spellcheck="true" />
+              </label>
+              <label class="field-label">Elementos <span class="optional">uno por línea</span>
+                <textarea data-field="body" rows="4" maxlength="360" spellcheck="true">Planificar: definir objetivos y evaluar riesgos
+Hacer: implementar los controles
+Verificar: medir y evaluar resultados
+Actuar: mejorar continuamente</textarea>
+              </label>
+              <div class="field-row">
+                <label class="field-label">Ícono
+                  <select data-field="icon"><option value="none">Sin ícono</option><option value="bulb">Idea</option><option value="shield">Escudo</option><option value="people">Personas</option><option value="balance">Balance</option><option value="cycle" selected>Ciclo</option><option value="check">Check</option></select>
+                </label>
+                <label class="field-label">Tipografía
+                  <select data-field="weight"><option value="700" selected>Bold</option><option value="400">Regular</option></select>
+                </label>
+              </div>
+              <p class="slide-suggestion" aria-live="polite"></p>
+            </div>
+          </details>
 
-          <label class="field-label" for="cta">Cierre o llamada a la acción</label>
-          <input id="cta" name="cta" maxlength="100" value="IA responsable hoy, confianza para el futuro." />
+          <details class="slide-editor" data-slide-index="3">
+            <summary><span>Lámina 4</span><span class="slide-kind">Listado</span></summary>
+            <div class="slide-fields">
+              <label class="field-label">Distribución
+                <select data-field="layout"><option value="cover">Carátula</option><option value="text">Título y texto</option><option value="list" selected>Listado</option><option value="final">Cierre</option></select>
+              </label>
+              <label class="field-label">Título
+                <textarea data-field="title" rows="2" maxlength="110" spellcheck="true">¿Qué incluye?</textarea>
+              </label>
+              <label class="field-label compact-field">Frase celeste <span class="optional">opcional</span>
+                <input data-field="highlight" maxlength="60" spellcheck="true" />
+              </label>
+              <label class="field-label">Elementos <span class="optional">uno por línea</span>
+                <textarea data-field="body" rows="4" maxlength="360" spellcheck="true">Liderazgo y compromiso de la dirección
+Políticas y roles claros
+Controles de seguridad en 93 dominios
+Monitoreo, análisis y mejora continua</textarea>
+              </label>
+              <div class="field-row">
+                <label class="field-label">Ícono
+                  <select data-field="icon"><option value="none">Sin ícono</option><option value="bulb">Idea</option><option value="shield" selected>Escudo</option><option value="people">Personas</option><option value="balance">Balance</option><option value="cycle">Ciclo</option><option value="check">Check</option></select>
+                </label>
+                <label class="field-label">Tipografía
+                  <select data-field="weight"><option value="700" selected>Bold</option><option value="400">Regular</option></select>
+                </label>
+              </div>
+              <p class="slide-suggestion" aria-live="polite"></p>
+            </div>
+          </details>
+
+          <details class="slide-editor" data-slide-index="4">
+            <summary><span>Lámina 5</span><span class="slide-kind">Cierre</span></summary>
+            <div class="slide-fields">
+              <label class="field-label">Distribución
+                <select data-field="layout"><option value="cover">Carátula</option><option value="text">Título y texto</option><option value="list">Listado</option><option value="final" selected>Cierre</option></select>
+              </label>
+              <label class="field-label">Título
+                <textarea data-field="title" rows="2" maxlength="110" spellcheck="true">En resumen</textarea>
+              </label>
+              <label class="field-label compact-field">Frase celeste <span class="optional">opcional</span>
+                <input data-field="highlight" maxlength="60" spellcheck="true" />
+              </label>
+              <label class="field-label">Texto de cierre
+                <textarea data-field="body" rows="3" maxlength="240" spellcheck="true">IA responsable hoy, confianza para el futuro.</textarea>
+              </label>
+              <div class="field-row">
+                <label class="field-label">Ícono
+                  <select data-field="icon"><option value="none">Sin ícono</option><option value="bulb">Idea</option><option value="shield">Escudo</option><option value="people">Personas</option><option value="balance">Balance</option><option value="cycle">Ciclo</option><option value="check" selected>Check</option></select>
+                </label>
+                <label class="field-label">Tipografía
+                  <select data-field="weight"><option value="700" selected>Bold</option><option value="400">Regular</option></select>
+                </label>
+              </div>
+              <p class="slide-suggestion" aria-live="polite"></p>
+            </div>
+          </details>
 
           <fieldset class="palette-field">
-            <legend class="field-label">Color de inicio <span class="optional">se alternan en el carrusel</span></legend>
+            <legend class="field-label">Color de inicio <span class="optional">las láminas alternan</span></legend>
             <div class="palette-options">
               <label class="palette-choice">
                 <input type="radio" name="palette" value="dark" checked />
@@ -69,6 +201,7 @@ Liderar la adopción y medir resultados</textarea>
             </div>
           </fieldset>
 
+          <p class="editor-note">Revisa la ortografía con el corrector del navegador. Los artículos se mantienen junto a la palabra siguiente al ajustar las líneas.</p>
           <button class="generate-button" type="submit">
             <span>Actualizar carrusel</span>
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" /></svg>
