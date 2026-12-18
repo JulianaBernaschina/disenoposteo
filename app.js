@@ -163,45 +163,8 @@ function renderSlide() {
   form.querySelectorAll('input[name="palette"]').forEach((input) => {
     input.checked = (currentPalette === palettes.dark ? "dark" : "light") === input.value;
   });
-
-  const title = `<h3 class="post-title">${highlightedTitle(slide.title, slide.highlight)}</h3>`;
-  const icon = iconMarkup(slide.icon);
-  const body = textMarkup(slide.body);
-
-  if (slide.layout === "list") {
-    const items = slide.body.split("\n").map((item) => item.trim()).filter(Boolean);
-    const listItems = items.map((item, index) => {
-      const marker = slide.icon === "none"
-        ? `<span class="post-list-number">${String(index + 1).padStart(2, "0")}</span>`
-        : iconMarkup(slide.icon, "post-list-icon");
-      return `<li>${marker}<span>${textMarkup(item)}</span></li>`;
-    }).join("");
-    content.innerHTML = `
-      ${title}
-      <hr class="post-rule" />
-      <ul class="post-list">${listItems || "<li>Agrega elementos, uno por línea.</li>"}</ul>`;
-  } else if (slide.layout === "cover") {
-    content.innerHTML = `
-      ${icon}
-      ${title}
-      <hr class="post-rule" />
-      <p class="post-summary">${body}</p>`;
-  } else if (slide.layout === "final") {
-    content.innerHTML = `
-      <span class="post-kicker">PARA LLEVAR CONTIGO</span>
-      ${icon}
-      ${title}
-      <hr class="post-rule" />
-      <p class="post-summary">${body}</p>`;
-  } else {
-    content.innerHTML = `
-      <span class="post-kicker">IDEA CLAVE</span>
-      ${icon}
-      ${title}
-      <hr class="post-rule" />
-      <p class="post-summary">${body}</p>`;
-  }
-
+  syncSlideEditorControls();
+  content.innerHTML = createSlideSvg(slide, currentSlide, currentPalette);
   counter.textContent = currentSlide === 0
     ? "DESLIZA →"
     : `${String(currentSlide + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
@@ -217,6 +180,147 @@ function renderSlide() {
     });
     return dot;
   }));
+}
+
+function syncSlideEditorControls() {
+  slideEditors = [...form.querySelectorAll(".slide-editor")];
+  slideEditors.forEach((editor, index) => {
+    editor.dataset.slideIndex = String(index);
+    editor.hidden = index !== currentSlide;
+    editor.open = index === currentSlide;
+    editor.querySelector("summary span:first-child").textContent = `Lámina ${index + 1}`;
+
+    let removeButton = editor.querySelector(".delete-slide");
+    if (!removeButton) {
+      removeButton = document.createElement("button");
+      removeButton.className = "delete-slide";
+      removeButton.type = "button";
+      removeButton.textContent = "Eliminar esta lámina";
+      editor.querySelector(".slide-fields").prepend(removeButton);
+    }
+    removeButton.disabled = slideEditors.length <= 2;
+  });
+  addSlideButton.disabled = slideEditors.length >= 10;
+  slideCountLabel.textContent = `${slideEditors.length} láminas · editable`;
+  slideCountTag.textContent = `${slideEditors.length} LÁMINAS · 4:5`;
+}
+
+function svgIcon(name, x, y, size, color) {
+  const paths = iconPaths[name];
+  if (!paths) return "";
+  return `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+}
+
+function svgTitleLine(line, title, highlight, color, accent) {
+  const phraseStart = highlight ? title.toLocaleLowerCase().indexOf(highlight.toLocaleLowerCase()) : -1;
+  const phraseEnd = phraseStart < 0 ? -1 : phraseStart + highlight.length;
+  const lineEnd = line.start + line.text.length;
+  const start = Math.max(line.start, phraseStart);
+  const end = Math.min(lineEnd, phraseEnd);
+  if (start >= end) return escapeHTML(line.text);
+
+  const before = line.text.slice(0, start - line.start);
+  const selected = line.text.slice(start - line.start, end - line.start);
+  const after = line.text.slice(end - line.start);
+  return `${escapeHTML(before)}<tspan fill="${accent}" font-style="italic">${escapeHTML(selected)}</tspan>${escapeHTML(after)}`;
+}
+
+function svgText(lines, x, y, lineHeight, fontSize, weight, color, fontFamily, title, highlight, accent) {
+  return `<text fill="${color}" font-family="${fontFamily}" font-size="${fontSize}" font-weight="${weight}">${lines.map((line, index) => {
+    const text = title
+      ? svgTitleLine(line, title, highlight, color, accent)
+      : escapeHTML(line.text);
+    return `<tspan x="${x}" y="${y + index * lineHeight}">${text}</tspan>`;
+  }).join("")}</text>`;
+}
+
+function createSlideSvg(slide, index, palette) {
+  const layout = slide.layout;
+  const title = keepArticlesTogether(slide.title);
+  const headingSize = layout === "list" ? 77 : 83;
+  const headingLineHeight = layout === "list" ? 91 : 96;
+  measureContext.font = `${slide.weight} ${headingSize}px Barlow, sans-serif`;
+  const titleLines = wrapText(measureContext, title, 900);
+  let titleY = layout === "cover" ? 405 : layout === "final" ? 510 : layout === "list" ? 390 : 435;
+  let header = "";
+
+  if (layout === "text" || layout === "final") {
+    const label = layout === "final" ? "PARA LLEVAR CONTIGO" : "IDEA CLAVE";
+    const labelY = layout === "final" ? 435 : 360;
+    header = `<text x="88" y="${labelY}" fill="${palette.muted}" font-family="Montserrat, sans-serif" font-size="24" font-weight="600" letter-spacing="3">${label}</text>`;
+  }
+
+  if (slide.icon !== "none" && layout !== "list") {
+    header += svgIcon(slide.icon, 910, titleY - 69, 58, palette.highlight);
+  }
+
+  const titleMarkup = svgText(
+    titleLines,
+    88,
+    titleY,
+    headingLineHeight,
+    headingSize,
+    slide.weight,
+    palette.text,
+    "Barlow, sans-serif",
+    title,
+    keepArticlesTogether(slide.highlight),
+    palette.highlight,
+  );
+  const ruleY = titleY + titleLines.length * headingLineHeight + 20;
+  const rule = `<line x1="88" y1="${ruleY}" x2="200" y2="${ruleY}" stroke="${palette.muted}" stroke-opacity=".65" stroke-width="2"/>`;
+  let contentMarkup = "";
+
+  if (layout === "list") {
+    const items = slide.body.split("\n").map((item) => keepArticlesTogether(item.trim())).filter(Boolean);
+    const itemSize = items.length > 5 ? 31 : 37;
+    const itemLineHeight = items.length > 5 ? 39 : 48;
+    measureContext.font = `${slide.weight} ${itemSize}px Barlow, sans-serif`;
+    let y = ruleY + 68;
+    contentMarkup = items.map((item, itemIndex) => {
+      const itemLines = wrapText(measureContext, item, 810);
+      const marker = slide.icon === "none"
+        ? `<text x="88" y="${y}" fill="${palette.muted}" font-family="Montserrat, sans-serif" font-size="24">${String(itemIndex + 1).padStart(2, "0")}</text>`
+        : svgIcon(slide.icon, 88, y - 33, 39, palette.highlight);
+      const text = svgText(itemLines, 155, y, itemLineHeight, itemSize, slide.weight, palette.muted, "Barlow, sans-serif");
+      const divider = `<line x1="88" y1="${y + itemLines.length * itemLineHeight + 7}" x2="992" y2="${y + itemLines.length * itemLineHeight + 7}" stroke="${palette.rule}" stroke-width="2"/>`;
+      y += itemLines.length * itemLineHeight + 29;
+      return `${marker}${text}${divider}`;
+    }).join("");
+    if (!items.length) contentMarkup = `<text x="88" y="${y}" fill="${palette.muted}" font-family="Barlow, sans-serif" font-size="36">Agrega elementos, uno por línea.</text>`;
+  } else if (slide.body) {
+    const bodySize = 39;
+    const bodyLineHeight = 55;
+    measureContext.font = `300 ${bodySize}px Barlow, sans-serif`;
+    const bodyLines = wrapText(measureContext, keepArticlesTogether(slide.body), 900);
+    contentMarkup = svgText(bodyLines, 88, ruleY + 70, bodyLineHeight, bodySize, 300, palette.muted, "Barlow, sans-serif");
+  }
+
+  return `
+    <svg class="post-artwork" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" role="img" aria-label="${escapeHTML(slide.title)}">
+      <defs>
+        <linearGradient id="background" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${palette.background}"/>
+          <stop offset="42%" stop-color="${palette.background}"/>
+          <stop offset="100%" stop-color="${palette.backgroundEnd}"/>
+        </linearGradient>
+        <radialGradient id="orb" cx="70%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="${palette.highlight}" stop-opacity=".16"/>
+          <stop offset="55%" stop-color="${palette.highlight}" stop-opacity=".06"/>
+          <stop offset="100%" stop-color="${palette.highlight}" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="rings">
+          <stop offset="54%" stop-color="${palette.highlight}" stop-opacity="0"/>
+          <stop offset="59%" stop-color="${palette.highlight}" stop-opacity=".18"/>
+          <stop offset="66%" stop-color="${palette.highlight}" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="1080" height="1350" fill="url(#background)"/>
+      <circle cx="920" cy="730" r="360" fill="url(#orb)"/>
+      <circle cx="1080" cy="1110" r="325" fill="url(#rings)"/>
+      <circle cx="1080" cy="1110" r="245" fill="none" stroke="${palette.highlight}" stroke-opacity=".12" stroke-width="2"/>
+      ${header}${titleMarkup}${rule}${contentMarkup}
+    </svg>`;
 }
 
 function refreshCarousel(previewIndex = currentSlide) {
