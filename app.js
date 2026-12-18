@@ -37,6 +37,7 @@ const dots = document.querySelector("#slide-dots");
 const previousButton = document.querySelector(".previous");
 const nextButton = document.querySelector(".next");
 const downloadButton = document.querySelector("#download-button");
+const exportStatus = document.querySelector("#export-status");
 const slideEditors = [...document.querySelectorAll(".slide-editor")];
 
 let slides = [];
@@ -93,9 +94,11 @@ function updateSuggestions(editor, slide) {
   const titleLength = slide.title.trim().length;
   const bodyLength = slide.body.trim().length;
   const notes = [];
+  const listLength = slide.body.split("\n").filter((item) => item.trim()).length;
 
   if (titleLength > 62) notes.push("El título es largo; intenta dejar una sola idea para facilitar la lectura.");
   if (bodyLength > 180) notes.push("El texto es extenso; podrías resumirlo o dividirlo en otra lámina.");
+  if (slide.layout === "list" && listLength > 5) notes.push("Un listado de cinco puntos o menos suele ser más fácil de leer.");
   if (!titleLength) notes.push("Agrega un título breve para completar esta lámina.");
   suggestion.textContent = notes.join(" ");
 }
@@ -121,8 +124,6 @@ function readSlides() {
     return slide;
   });
 
-  const selectedPalette = form.querySelector('input[name="palette"]:checked');
-  firstPalette = selectedPalette?.value === "light" ? "light" : "dark";
 }
 
 function applyPalette(slide) {
@@ -143,6 +144,13 @@ function renderSlide() {
   const slide = slides[currentSlide];
   if (!slide) return;
   applyPalette(slide);
+  slideEditors.forEach((editor, index) => {
+    editor.hidden = index !== currentSlide;
+    editor.open = index === currentSlide;
+  });
+  form.querySelectorAll('input[name="palette"]').forEach((input) => {
+    input.checked = (currentPalette === palettes.dark ? "dark" : "light") === input.value;
+  });
 
   const title = `<h3 class="post-title">${highlightedTitle(slide.title, slide.highlight)}</h3>`;
   const icon = iconMarkup(slide.icon);
@@ -242,7 +250,7 @@ function wrapText(context, text, maxWidth) {
   return lines;
 }
 
-function drawTitleLine(context, line, title, phrase, x, y, fontSize, weight) {
+function drawTitleLine(context, line, title, phrase, x, y, fontSize, weight, palette) {
   const phraseStart = phrase ? title.toLocaleLowerCase().indexOf(phrase.toLocaleLowerCase()) : -1;
   const phraseEnd = phraseStart < 0 ? -1 : phraseStart + phrase.length;
   const lineEnd = line.start + line.text.length;
@@ -250,7 +258,7 @@ function drawTitleLine(context, line, title, phrase, x, y, fontSize, weight) {
   const overlapEnd = Math.min(lineEnd, phraseEnd);
 
   context.font = `${weight} ${fontSize}px Barlow, sans-serif`;
-  context.fillStyle = currentPalette.text;
+  context.fillStyle = palette.text;
   if (overlapStart >= overlapEnd) {
     context.fillText(line.text, x, y);
     return;
@@ -262,17 +270,17 @@ function drawTitleLine(context, line, title, phrase, x, y, fontSize, weight) {
   context.fillText(before, x, y);
   let nextX = x + context.measureText(before).width;
   context.font = `italic ${weight} ${fontSize}px Barlow, sans-serif`;
-  context.fillStyle = currentPalette.highlight;
+  context.fillStyle = palette.highlight;
   context.fillText(highlighted, nextX, y);
   nextX += context.measureText(highlighted).width;
   context.font = `${weight} ${fontSize}px Barlow, sans-serif`;
-  context.fillStyle = currentPalette.text;
+  context.fillStyle = palette.text;
   context.fillText(after, nextX, y);
 }
 
-function loadIconImage(icon) {
+function loadIconImage(icon, palette) {
   if (!iconPaths[icon]) return Promise.resolve(null);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${currentPalette.highlight}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${iconPaths[icon]}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${palette.highlight}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${iconPaths[icon]}</svg>`;
   const image = new Image();
   image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   return image.decode().then(() => image);
@@ -311,7 +319,7 @@ async function downloadCurrentSlide() {
 
     let y = slide.layout === "cover" ? 390 : slide.layout === "final" ? 450 : 365;
     const weight = slide.weight;
-    const fontSize = slide.layout === "list" ? 68 : 78;
+    const fontSize = slide.layout === "list" ? 78 : 78;
     context.fillStyle = currentPalette.muted;
     context.font = "600 24px Montserrat, sans-serif";
 
@@ -324,8 +332,9 @@ async function downloadCurrentSlide() {
     }
 
     if (iconImage && slide.layout !== "list") {
-      context.drawImage(iconImage, 88, y - 45, 38, 38);
-      y += 8;
+      const cover = slide.layout === "cover";
+      context.drawImage(iconImage, 88, y - (cover ? 55 : 55), 62, 62);
+      y += cover ? 85 : 88;
     }
 
     context.font = `${weight} ${fontSize}px Barlow, sans-serif`;
@@ -347,20 +356,20 @@ async function downloadCurrentSlide() {
 
     if (slide.layout === "list") {
       const items = slide.body.split("\n").map((item) => keepArticlesTogether(item.trim())).filter(Boolean);
-      context.font = "400 34px Barlow, sans-serif";
+      context.font = "400 38px Barlow, sans-serif";
       items.forEach((item, index) => {
         if (iconImage) {
-          context.drawImage(iconImage, 88, y - 28, 29, 29);
+          context.drawImage(iconImage, 88, y - 37, 48, 48);
         } else {
           context.fillStyle = currentPalette.muted;
           context.font = "400 22px Montserrat, sans-serif";
           context.fillText(String(index + 1).padStart(2, "0"), 88, y);
-          context.font = "400 34px Barlow, sans-serif";
+          context.font = "400 38px Barlow, sans-serif";
         }
         context.fillStyle = currentPalette.muted;
         const lines = wrapText(context, item, 810);
-        lines.forEach((line, lineIndex) => context.fillText(line.text, 145, y + lineIndex * 46));
-        y += Math.max(1, lines.length) * 46 + 18;
+        lines.forEach((line, lineIndex) => context.fillText(line.text, 155, y + lineIndex * 48));
+        y += Math.max(1, lines.length) * 48 + 22;
         context.strokeStyle = currentPalette.rule;
         context.beginPath();
         context.moveTo(88, y - 5);
@@ -369,10 +378,10 @@ async function downloadCurrentSlide() {
       });
     } else if (slide.body) {
       context.fillStyle = currentPalette.muted;
-      context.font = "300 36px Barlow, sans-serif";
+      context.font = "300 40px Barlow, sans-serif";
       const bodyLines = wrapText(context, keepArticlesTogether(slide.body), 900);
       bodyLines.slice(0, 6).forEach((line, index) => {
-        context.fillText(line.text, 88, y + index * 53);
+        context.fillText(line.text, 88, y + index * 56);
       });
     }
   } catch {
@@ -381,11 +390,11 @@ async function downloadCurrentSlide() {
   }
 
   context.fillStyle = currentPalette.muted;
-  context.font = "400 23px Montserrat, sans-serif";
+  context.font = "400 26px Montserrat, sans-serif";
   context.textAlign = "left";
   context.fillText("www.faroconfianzadigital.com", 88, 1252);
   context.textAlign = "right";
-  context.font = "400 22px Montserrat, sans-serif";
+  context.font = "400 26px Montserrat, sans-serif";
   context.fillText(
     currentSlide === 0 ? "DESLIZA →" : `${String(currentSlide + 1).padStart(2, "0")} / 05`,
     994,

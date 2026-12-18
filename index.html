@@ -186,7 +186,7 @@ Monitoreo, análisis y mejora continua</textarea>
           </details>
 
           <fieldset class="palette-field">
-            <legend class="field-label">Color de inicio <span class="optional">las láminas alternan</span></legend>
+            <legend class="field-label">Tema de esta lámina <span class="optional">las demás alternan</span></legend>
             <div class="palette-options">
               <label class="palette-choice">
                 <input type="radio" name="palette" value="dark" checked />
@@ -201,7 +201,7 @@ Monitoreo, análisis y mejora continua</textarea>
             </div>
           </fieldset>
 
-          <p class="editor-note">Revisa la ortografía con el corrector del navegador. Los artículos se mantienen junto a la palabra siguiente al ajustar las líneas.</p>
+          <p class="editor-note">El contenido de las cinco láminas se conserva mientras editas. Revisa la ortografía con el corrector del navegador; los artículos se mantienen junto a la palabra siguiente.</p>
           <button class="generate-button" type="submit">
             <span>Actualizar carrusel</span>
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" /></svg>
@@ -242,10 +242,11 @@ Monitoreo, análisis y mejora continua</textarea>
           <div class="slide-dots" id="slide-dots" aria-label="Seleccionar lámina"></div>
           <button class="download-button" id="download-button" type="button">
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m-4-4 4 4 4-4M4 14v3h12v-3" /></svg>
-            Descargar lámina
+            Exportar las 5 láminas (.ZIP)
           </button>
         </div>
-        <p class="preview-footnote">El texto y el logotipo mantienen proporción al exportar en 1080 × 1350 px.</p>
+        <p class="preview-footnote">JPG · 1080 × 1350 px · 300 ppp · listo para publicar</p>
+        <p class="export-status" id="export-status" aria-live="polite"></p>
       </section>
     </main>
     <script src="./app.js"></script>
