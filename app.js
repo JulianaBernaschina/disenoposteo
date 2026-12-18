@@ -345,15 +345,16 @@ function createSlideSvg(slide, index, palette) {
     }).join("");
     if (!items.length) contentMarkup = `<text x="88" y="${listBottom}" fill="${palette.muted}" font-family="Barlow, sans-serif" font-size="36">Agrega elementos, uno por línea.</text>`;
   } else if (slide.body) {
-    const bodyX = hasBodyIcon ? 160 : contentX;
-    const bodyWidth = 1080 - bodyX - 88;
-    const bodyBottom = layout === "cover" ? 1040 : 1110;
-    const bodyLayout = layoutBodyText(slide.body, bodyWidth, layout === "cover" ? 36 : 39, 24, bodyBottom, ruleY + 38);
-    const bodyMarkup = svgText(bodyLayout.lines, bodyX, bodyLayout.y, bodyLayout.lineHeight, bodyLayout.fontSize, 300, palette.muted, "Barlow, sans-serif");
+    const bodyX = contentX;
+    const bodyWidth = contentWidth;
     const iconSize = 44;
-    const iconY = bodyLayout.y + ((bodyLayout.lines.length - 1) * bodyLayout.lineHeight) / 2 -
-      bodyLayout.fontSize * 0.4 - iconSize / 2;
-    const bodyIcon = hasBodyIcon ? svgIcon(slide.icon, 88, iconY, iconSize, palette.highlight) : "";
+    const iconGap = 24;
+    const minBodyTop = ruleY + 38 + (hasBodyIcon ? iconSize + iconGap : 0);
+    const bodyBottom = layout === "cover" ? 1030 : 1110;
+    const bodyLayout = layoutBodyText(slide.body, bodyWidth, layout === "cover" ? 36 : 39, 24, bodyBottom, minBodyTop);
+    const bodyMarkup = svgText(bodyLayout.lines, bodyX, bodyLayout.y, bodyLayout.lineHeight, bodyLayout.fontSize, 300, palette.muted, "Barlow, sans-serif");
+    const iconY = bodyLayout.y - bodyLayout.fontSize * 0.8 - iconSize - iconGap;
+    const bodyIcon = hasBodyIcon ? svgIcon(slide.icon, contentX, iconY, iconSize, palette.highlight) : "";
     contentMarkup = `${bodyIcon}${bodyMarkup}`;
   }
 
@@ -365,14 +366,15 @@ function createSlideSvg(slide, index, palette) {
           <stop offset="42%" stop-color="${palette.background}"/>
           <stop offset="100%" stop-color="${palette.backgroundEnd}"/>
         </linearGradient>
-        <radialGradient id="orb" cx="50%" cy="50%" r="65%">
-          <stop offset="0%" stop-color="${palette.highlight}" stop-opacity=".18"/>
-          <stop offset="45%" stop-color="${palette.highlight}" stop-opacity=".08"/>
+        <radialGradient id="orb" gradientUnits="userSpaceOnUse" cx="${gradientPosition.x}" cy="${gradientPosition.y}" r="720">
+          <stop offset="0%" stop-color="${palette.highlight}" stop-opacity=".1"/>
+          <stop offset="25%" stop-color="${palette.highlight}" stop-opacity=".07"/>
+          <stop offset="60%" stop-color="${palette.highlight}" stop-opacity=".02"/>
           <stop offset="100%" stop-color="${palette.highlight}" stop-opacity="0"/>
         </radialGradient>
       </defs>
       <rect width="1080" height="1350" fill="url(#background)"/>
-      <circle cx="${gradientPosition.x}" cy="${gradientPosition.y}" r="500" fill="url(#orb)"/>
+      <rect width="1080" height="1350" fill="url(#orb)"/>
       ${header}${titleMarkup}${rule}${contentMarkup}
     </svg>`;
 }
