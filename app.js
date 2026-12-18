@@ -247,7 +247,7 @@ function layoutBodyText(text, width, maxFontSize, minFontSize, bottomY, minTopY)
 function createSlideSvg(slide, index, palette) {
   const layout = slide.layout;
   const isFinal = layout === "final";
-  const hasTitleIcon = slide.icon !== "none" && layout === "cover";
+  const hasTitleIcon = slide.icon !== "none" && (layout === "cover" || layout === "text");
   const hasBodyIcon = slide.icon !== "none" && layout !== "list" && !isFinal && !hasTitleIcon;
   const contentX = 88;
   const contentWidth = 900;
@@ -265,7 +265,13 @@ function createSlideSvg(slide, index, palette) {
   }
 
   const titleIcon = hasTitleIcon
-    ? svgIcon(slide.icon, contentX, titleY - headingSize * 0.8 - 68, 44, palette.highlight)
+    ? svgIcon(
+      slide.icon,
+      contentX,
+      layout === "text" ? 280 : titleY - headingSize * 0.8 - 68,
+      44,
+      palette.highlight,
+    )
     : "";
   const titleMarkup = svgText(
     titleLines,
