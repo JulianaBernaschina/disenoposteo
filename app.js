@@ -4,7 +4,7 @@ const palettes = {
     backgroundEnd: "#2b4384",
     text: "#e6e9fa",
     muted: "#b6c4eb",
-    highlight: "#a4e6ed",
+    highlight: "#4b839a",
     rule: "rgba(207, 220, 255, .18)",
     logo: "./assets/faro-logo-light.png",
   },
@@ -13,7 +13,7 @@ const palettes = {
     backgroundEnd: "#e1eafa",
     text: "#172958",
     muted: "#46577e",
-    highlight: "#1687a3",
+    highlight: "#125f7a",
     rule: "rgba(23, 41, 88, .18)",
     logo: "./assets/faro-logo-dark.png",
   },
@@ -50,7 +50,13 @@ const exportStatus = document.querySelector("#export-status");
 const addSlideButton = document.querySelector("#add-slide");
 const slideCountLabel = document.querySelector("#slide-count-label");
 const slideCountTag = document.querySelector("#slide-count-tag");
+const measureContext = document.createElement("canvas").getContext("2d");
 let slideEditors = [...document.querySelectorAll(".slide-editor")];
+const additionalIcons = [
+  ["lock", "Candado"], ["target", "Objetivo"], ["chart", "Gráfico"],
+  ["network", "Red"], ["sparkle", "Destello"], ["document", "Documento"],
+  ["key", "Llave"], ["globe", "Globo"], ["heart", "Corazón"],
+];
 
 let slides = [];
 let currentSlide = 0;
@@ -116,6 +122,7 @@ function updateSuggestions(editor, slide) {
 }
 
 function readSlides() {
+  slideEditors = [...form.querySelectorAll(".slide-editor")];
   slides = slideEditors.map((editor) => {
     const read = (field) => editor.querySelector(`[data-field="${field}"]`).value.trim();
     const slide = {
@@ -135,7 +142,6 @@ function readSlides() {
     }[slide.layout];
     return slide;
   });
-
 }
 
 function applyPalette(slide) {
@@ -189,6 +195,15 @@ function syncSlideEditorControls() {
     editor.hidden = index !== currentSlide;
     editor.open = index === currentSlide;
     editor.querySelector("summary span:first-child").textContent = `Lámina ${index + 1}`;
+
+    const iconSelect = editor.querySelector('[data-field="icon"]');
+    additionalIcons.forEach(([value, label]) => {
+      if ([...iconSelect.options].some((option) => option.value === value)) return;
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = label;
+      iconSelect.append(option);
+    });
 
     let removeButton = editor.querySelector(".delete-slide");
     if (!removeButton) {
@@ -305,13 +320,13 @@ function createSlideSvg(slide, index, palette) {
           <stop offset="100%" stop-color="${palette.backgroundEnd}"/>
         </linearGradient>
         <radialGradient id="orb" cx="70%" cy="35%" r="65%">
-          <stop offset="0%" stop-color="${palette.highlight}" stop-opacity=".16"/>
-          <stop offset="55%" stop-color="${palette.highlight}" stop-opacity=".06"/>
+          <stop offset="0%" stop-color="${palette.highlight}" stop-opacity=".22"/>
+          <stop offset="55%" stop-color="${palette.highlight}" stop-opacity=".09"/>
           <stop offset="100%" stop-color="${palette.highlight}" stop-opacity="0"/>
         </radialGradient>
         <radialGradient id="rings">
           <stop offset="54%" stop-color="${palette.highlight}" stop-opacity="0"/>
-          <stop offset="59%" stop-color="${palette.highlight}" stop-opacity=".18"/>
+          <stop offset="59%" stop-color="${palette.highlight}" stop-opacity=".24"/>
           <stop offset="66%" stop-color="${palette.highlight}" stop-opacity="0"/>
         </radialGradient>
       </defs>
