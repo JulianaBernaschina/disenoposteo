@@ -112,7 +112,6 @@ function renderSlide() {
 
   if (slide.type === "cover") {
     content.innerHTML = `
-      <span class="post-kicker">FARO · CONFIANZA DIGITAL</span>
       <h3 class="post-title">${highlightedTitle(slide.title, slide.highlight)}</h3>
       <hr class="post-rule" />
       <p class="post-summary">${escapeHTML(slide.summary)}</p>`;
@@ -237,13 +236,11 @@ function downloadCurrentSlide() {
   context.fillStyle = currentPalette.muted;
   context.font = "700 25px Lato, sans-serif";
 
-  const kicker = isPoint
-    ? `PUNTO CLAVE · ${slide.number}`
-    : slide.type === "cover"
-      ? "FARO · CONFIANZA DIGITAL"
-      : "PARA LLEVAR CONTIGO";
-  context.fillText(kicker, 88, y);
-  y += isPoint ? 72 : 82;
+  if (slide.type !== "cover") {
+    const kicker = isPoint ? `PUNTO CLAVE · ${slide.number}` : "PARA LLEVAR CONTIGO";
+    context.fillText(kicker, 88, y);
+    y += isPoint ? 72 : 82;
+  }
 
   context.font = titleFont;
   const titleLines = wrapText(context, title, 900);
