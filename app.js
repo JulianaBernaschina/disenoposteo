@@ -35,6 +35,8 @@ const iconPaths = {
   key: '<circle cx="8" cy="15" r="5"/><path d="m12 11 8-8M17 6l2 2M14 9l2 2"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
   heart: '<path d="M20.8 8.7c0 5.2-8.8 11.3-8.8 11.3S3.2 13.9 3.2 8.7A4.7 4.7 0 0 1 12 6.1a4.7 4.7 0 0 1 8.8 2.6Z"/>',
+  search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M8 10.5h5"/>',
+  personCheck: '<circle cx="9" cy="7" r="4"/><path d="M2.5 21v-2a6.5 6.5 0 0 1 10-5.5M15 19l2.5 2.5L22 16"/>',
 };
 
 const form = document.querySelector("#post-form");
@@ -95,6 +97,7 @@ function updateSuggestions(editor, slide) {
 
   if (titleLength > 62) notes.push("El título es largo; intenta dejar una sola idea para facilitar la lectura.");
   if (bodyLength > 180) notes.push("El texto es extenso; podrías resumirlo o dividirlo en otra lámina.");
+  if (slide.layout === "final" && bodyLength > 135) notes.push("En el cierre, un texto breve deja más espacio a los cuatro íconos.");
   if (slide.layout === "list" && listLength > 5) notes.push("Un listado de cinco puntos o menos suele ser más fácil de leer.");
   if (!titleLength) notes.push("Agrega un título breve para completar esta lámina.");
   suggestion.textContent = notes.join(" ");
@@ -176,6 +179,7 @@ function syncSlideEditorControls() {
     editor.querySelector("summary span:first-child").textContent = `Lámina ${index + 1}`;
 
     const iconSelect = editor.querySelector('[data-field="icon"]');
+    iconSelect.closest("label").hidden = slides[index].layout === "final";
     additionalIcons.forEach(([value, label]) => {
       if ([...iconSelect.options].some((option) => option.value === value)) return;
       const option = document.createElement("option");
@@ -203,7 +207,8 @@ function syncSlideEditorControls() {
 function svgIcon(name, x, y, size, color) {
   const paths = iconPaths[name];
   if (!paths) return "";
-  return `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+  const scale = size / 24;
+  return `<g transform="translate(${x} ${y}) scale(${scale})" fill="none" stroke="${color}" stroke-width="${1.6 / scale}" stroke-linecap="round" stroke-linejoin="round">${paths}</g>`;
 }
 
 function svgTitleLine(line, title, highlight, color, accent) {
@@ -231,21 +236,20 @@ function svgText(lines, x, y, lineHeight, fontSize, weight, color, fontFamily, t
 
 function createSlideSvg(slide, index, palette) {
   const layout = slide.layout;
+  const isFinal = layout === "final";
   const title = keepArticlesTogether(slide.title);
-  const headingSize = layout === "list" ? 77 : 83;
-  const headingLineHeight = layout === "list" ? 91 : 96;
+  const headingSize = layout === "list" ? 77 : isFinal ? 78 : 83;
+  const headingLineHeight = layout === "list" ? 91 : isFinal ? 90 : 96;
   measureContext.font = `${slide.weight} ${headingSize}px Barlow, sans-serif`;
   const titleLines = wrapText(measureContext, title, 900);
-  let titleY = layout === "cover" ? 405 : layout === "final" ? 510 : layout === "list" ? 390 : 435;
+  let titleY = layout === "cover" ? 405 : isFinal ? 490 : layout === "list" ? 390 : 435;
   let header = "";
 
-  if (layout === "text" || layout === "final") {
-    const label = layout === "final" ? "PARA LLEVAR CONTIGO" : "IDEA CLAVE";
-    const labelY = layout === "final" ? 435 : 360;
-    header = `<text x="88" y="${labelY}" fill="${palette.muted}" font-family="Montserrat, sans-serif" font-size="24" font-weight="600" letter-spacing="3">${label}</text>`;
+  if (layout === "text") {
+    header = `<text x="88" y="360" fill="${palette.muted}" font-family="Montserrat, sans-serif" font-size="24" font-weight="600" letter-spacing="3">IDEA CLAVE</text>`;
   }
 
-  if (slide.icon !== "none" && layout !== "list") {
+  if (slide.icon !== "none" && layout !== "list" && !isFinal) {
     header += svgIcon(slide.icon, 910, titleY - 69, 58, palette.highlight);
   }
 
@@ -263,10 +267,32 @@ function createSlideSvg(slide, index, palette) {
     palette.highlight,
   );
   const ruleY = titleY + titleLines.length * headingLineHeight + 20;
-  const rule = `<line x1="88" y1="${ruleY}" x2="200" y2="${ruleY}" stroke="${palette.muted}" stroke-opacity=".65" stroke-width="2"/>`;
+  const rule = isFinal
+    ? ""
+    : `<line x1="88" y1="${ruleY}" x2="200" y2="${ruleY}" stroke="${palette.muted}" stroke-opacity=".65" stroke-width="2"/>`;
   let contentMarkup = "";
 
-  if (layout === "list") {
+  if (isFinal) {
+    const bodySize = 36;
+    const bodyLineHeight = 50;
+    measureContext.font = `300 ${bodySize}px Barlow, sans-serif`;
+    const bodyLines = wrapText(measureContext, keepArticlesTogether(slide.body), 900);
+    const bodyY = titleY + titleLines.length * headingLineHeight + 42;
+    const bodyMarkup = svgText(bodyLines, 88, bodyY, bodyLineHeight, bodySize, 300, palette.muted, "Barlow, sans-serif");
+    const values = [
+      ["shield", "Confianza"],
+      ["balance", "Ética"],
+      ["search", "Transparencia"],
+      ["personCheck", "Responsabilidad"],
+    ];
+    const slotWidth = 904 / values.length;
+    const iconSize = 48;
+    const icons = values.map(([icon, label], itemIndex) => {
+      const center = 88 + slotWidth * (itemIndex + 0.5);
+      return `${svgIcon(icon, center - iconSize / 2, 925, iconSize, palette.text)}<text x="${center}" y="1005" text-anchor="middle" fill="${palette.muted}" font-family="Barlow, sans-serif" font-size="24">${label}</text>`;
+    }).join("");
+    contentMarkup = `${bodyMarkup}<line x1="88" y1="865" x2="992" y2="865" stroke="${palette.rule}" stroke-width="2"/>${icons}`;
+  } else if (layout === "list") {
     const items = slide.body.split("\n").map((item) => keepArticlesTogether(item.trim())).filter(Boolean);
     const itemSize = items.length > 5 ? 31 : 37;
     const itemLineHeight = items.length > 5 ? 39 : 48;
