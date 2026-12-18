@@ -1,9 +1,9 @@
 # Posteo
 
-Posteo convierte ideas en carruseles de cinco láminas con la identidad visual de FARO Confianza Digital. Conserva el logotipo y el sitio web en la posición de las referencias, usa Barlow y Montserrat, y alterna paletas azul oscuro y azul claro.
+Posteo convierte ideas en carruseles editables con la identidad visual de FARO Confianza Digital. Conserva el logotipo y el sitio web en la posición de las referencias, usa Barlow y Montserrat, y alterna una paleta azul oscuro con una celeste oscura.
 
 ## Usar la app
 
-Abre `index.html` en un navegador moderno. Edita el contenido de cada lámina y elige su distribución (carátula, título y texto, listado o cierre), ícono y peso tipográfico. Elige si la primera lámina será oscura o clara; las siguientes alternan automáticamente. Recorre las vistas y descarga cada una como PNG vertical 4:5 (1080 × 1350).
+Abre `index.html` en un navegador moderno. Empieza con cinco láminas, agrega o elimina láminas (de 2 a 10) y edita cada una por separado. Elige su distribución (carátula, título y texto, listado o cierre), ícono y peso tipográfico. Elige el tema de la lámina activa; las demás alternan automáticamente. La vista previa se actualiza al escribir. Exporta todo el carrusel como un ZIP con JPG en orden, resolución 1080 × 1350 y metadatos de 300 ppp.
 
 No necesita instalación, dependencias ni backend. La tipografía web puede requerir conexión a internet; se usan fuentes de respaldo cuando no está disponible.
