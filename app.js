@@ -546,21 +546,287 @@ async function downloadCurrentSlide() {
   }, "image/png");
 }
 
-slideEditors.forEach((editor, index) => {
-  const updatePreview = () => refreshCarousel(index);
-  editor.addEventListener("input", updatePreview);
-  editor.addEventListener("change", updatePreview);
-});
+function canvasToBlob(canvas, type, quality) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error("No se pudo crear una imagen JPG."));
+    }, type, quality);
+  });
+}
 
+function jpegWith300Dpi(bytes) {
+  if (bytes[0] !== 0xff || bytes[1] !== 0xd8) throw new Error("El navegador no generó un JPG válido.");
+  let offset = 2;
+  while (offset + 4 < bytes.length && bytes[offset] === 0xff) {
+    const marker = bytes[offset + 1];
+    if (marker === 0xda || marker === 0xd9) break;
+    const segmentLength = (bytes[offset + 2] << 8) | bytes[offset + 3];
+    if (marker === 0xe0 && bytes[offset + 4] === 0x4a && bytes[offset + 5] === 0x46 &&
+      bytes[offset + 6] === 0x49 && bytes[offset + 7] === 0x46 && bytes[offset + 8] === 0) {
+      bytes[offset + 11] = 1;
+      bytes[offset + 12] = 1;
+      bytes[offset + 13] = 44;
+      bytes[offset + 14] = 1;
+      bytes[offset + 15] = 44;
+      return bytes;
+    }
+    offset += segmentLength + 2;
+  }
+
+  const jfif = Uint8Array.from([
+    0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00,
+    0x01, 0x01, 0x01, 0x01, 0x2c, 0x01, 0x2c, 0x00, 0x00,
+  ]);
+  const result = new Uint8Array(bytes.length + jfif.length);
+  result.set(bytes.subarray(0, 2));
+  result.set(jfif, 2);
+  result.set(bytes.subarray(2), 2 + jfif.length);
+  return result;
+}
+
+async function renderSlideJpeg(slide, index) {
+  const palette = getPalette(index);
+  if (document.fonts?.ready) await document.fonts.ready;
+
+  const artwork = new Image();
+  const artworkUrl = URL.createObjectURL(new Blob(
+    [createSlideSvg(slide, index, palette)],
+    { type: "image/svg+xml;charset=utf-8" },
+  ));
+  artwork.src = artworkUrl;
+  try {
+    await artwork.decode();
+  } finally {
+    URL.revokeObjectURL(artworkUrl);
+  }
+
+  const brandLogo = new Image();
+  brandLogo.src = palette.logo;
+  await brandLogo.decode();
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 1080;
+  canvas.height = 1350;
+  const context = canvas.getContext("2d");
+  context.drawImage(artwork, 0, 0, 1080, 1350);
+  context.drawImage(brandLogo, 88, 137, 244, 157);
+
+  context.fillStyle = palette.muted;
+  context.font = "400 26px Montserrat, sans-serif";
+  context.textAlign = "left";
+  context.fillText("www.faroconfianzadigital.com", 88, 1252);
+  context.textAlign = "right";
+  context.fillText(
+    index === 0 ? "DESLIZA →" : `${String(index + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`,
+    994,
+    1252,
+  );
+  context.textAlign = "left";
+
+  const jpg = await canvasToBlob(canvas, "image/jpeg", 0.96);
+  return jpegWith300Dpi(new Uint8Array(await jpg.arrayBuffer()));
+}
+
+function crc32(bytes) {
+  let crc = 0xffffffff;
+  for (const byte of bytes) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit += 1) {
+      crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+    }
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function concatenate(parts, totalLength) {
+  const result = new Uint8Array(totalLength);
+  let offset = 0;
+  parts.forEach((part) => {
+    result.set(part, offset);
+    offset += part.length;
+  });
+  return result;
+}
+
+function zipImages(files) {
+  const encoder = new TextEncoder();
+  const date = new Date();
+  const zipDate = ((date.getFullYear() - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate();
+  const zipTime = (date.getHours() << 11) | (date.getMinutes() << 5) | Math.floor(date.getSeconds() / 2);
+  const localParts = [];
+  const centralParts = [];
+  let localSize = 0;
+  let centralSize = 0;
+
+  files.forEach((file) => {
+    const name = encoder.encode(file.name);
+    const checksum = crc32(file.data);
+    const localHeader = new Uint8Array(30 + name.length);
+    const local = new DataView(localHeader.buffer);
+    local.setUint32(0, 0x04034b50, true);
+    local.setUint16(4, 20, true);
+    local.setUint16(6, 0, true);
+    local.setUint16(8, 0, true);
+    local.setUint16(10, zipTime, true);
+    local.setUint16(12, zipDate, true);
+    local.setUint32(14, checksum, true);
+    local.setUint32(18, file.data.length, true);
+    local.setUint32(22, file.data.length, true);
+    local.setUint16(26, name.length, true);
+    local.setUint16(28, 0, true);
+    localHeader.set(name, 30);
+    localParts.push(localHeader, file.data);
+    localSize += localHeader.length + file.data.length;
+
+    const centralHeader = new Uint8Array(46 + name.length);
+    const central = new DataView(centralHeader.buffer);
+    central.setUint32(0, 0x02014b50, true);
+    central.setUint16(4, 20, true);
+    central.setUint16(6, 20, true);
+    central.setUint16(8, 0, true);
+    central.setUint16(10, 0, true);
+    central.setUint16(12, zipTime, true);
+    central.setUint16(14, zipDate, true);
+    central.setUint32(16, checksum, true);
+    central.setUint32(20, file.data.length, true);
+    central.setUint32(24, file.data.length, true);
+    central.setUint16(28, name.length, true);
+    central.setUint16(30, 0, true);
+    central.setUint16(32, 0, true);
+    central.setUint16(34, 0, true);
+    central.setUint16(36, 0, true);
+    central.setUint32(38, 0, true);
+    central.setUint32(42, localSize - localHeader.length - file.data.length, true);
+    centralHeader.set(name, 46);
+    centralParts.push(centralHeader);
+    centralSize += centralHeader.length;
+  });
+
+  const end = new Uint8Array(22);
+  const endView = new DataView(end.buffer);
+  endView.setUint32(0, 0x06054b50, true);
+  endView.setUint16(4, 0, true);
+  endView.setUint16(6, 0, true);
+  endView.setUint16(8, files.length, true);
+  endView.setUint16(10, files.length, true);
+  endView.setUint32(12, centralSize, true);
+  endView.setUint32(16, localSize, true);
+  endView.setUint16(20, 0, true);
+  return concatenate([...localParts, ...centralParts, end], localSize + centralSize + end.length);
+}
+
+async function exportCarousel() {
+  if (downloadButton.disabled) return;
+  const originalButton = downloadButton.innerHTML;
+  downloadButton.disabled = true;
+  exportStatus.textContent = "Preparando el carrusel…";
+
+  try {
+    readSlides();
+    const files = [];
+    for (let index = 0; index < slides.length; index += 1) {
+      exportStatus.textContent = `Creando JPG ${index + 1} de ${slides.length}…`;
+      const data = await renderSlideJpeg(slides[index], index);
+      files.push({
+        name: `FARO_Carrusel_${String(index + 1).padStart(2, "0")}.jpg`,
+        data,
+      });
+    }
+
+    const archive = zipImages(files);
+    const url = URL.createObjectURL(new Blob([archive], { type: "application/zip" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "FARO_Carrusel.zip";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    exportStatus.textContent = `ZIP listo: ${files.length} JPG en orden, a 300 ppp.`;
+  } catch (error) {
+    console.error("No se pudo exportar el carrusel.", error);
+    exportStatus.textContent = `No se pudo exportar: ${error.message}`;
+  } finally {
+    downloadButton.disabled = false;
+    downloadButton.innerHTML = originalButton;
+  }
+}
+
+function addSlide() {
+  readSlides();
+  if (slideEditors.length >= 10) {
+    exportStatus.textContent = "Puedes incluir hasta 10 láminas.";
+    return;
+  }
+  const clone = slideEditors[currentSlide].cloneNode(true);
+  const initialValues = {
+    layout: "text",
+    title: "Nueva idea",
+    highlight: "",
+    body: "Escribe aquí el contenido de esta lámina.",
+    icon: "none",
+    weight: "400",
+  };
+  Object.entries(initialValues).forEach(([field, value]) => {
+    clone.querySelector(`[data-field="${field}"]`).value = value;
+  });
+  clone.querySelector(".slide-kind").textContent = "Título y texto";
+  clone.open = true;
+  clone.hidden = false;
+  form.insertBefore(clone, form.querySelector(".palette-field"));
+  slideEditors = [...form.querySelectorAll(".slide-editor")];
+  currentSlide = slideEditors.length - 1;
+  refreshCarousel(currentSlide);
+  exportStatus.textContent = "";
+}
+
+function removeSlide(editor) {
+  readSlides();
+  if (slideEditors.length <= 2) {
+    exportStatus.textContent = "El carrusel debe tener al menos 2 láminas.";
+    return;
+  }
+  const removedIndex = slideEditors.indexOf(editor);
+  editor.remove();
+  slideEditors = [...form.querySelectorAll(".slide-editor")];
+  if (removedIndex < currentSlide) currentSlide -= 1;
+  else if (removedIndex === currentSlide) currentSlide = Math.min(removedIndex, slideEditors.length - 1);
+  refreshCarousel(currentSlide);
+  exportStatus.textContent = "";
+}
+
+function updateSlideFromEvent(event) {
+  const editor = event.target.closest(".slide-editor");
+  if (!editor) return;
+  exportStatus.textContent = "";
+  refreshCarousel(Number(editor.dataset.slideIndex));
+}
+
+slideEditors = [...form.querySelectorAll(".slide-editor")];
+form.addEventListener("input", updateSlideFromEvent);
+form.addEventListener("change", (event) => {
+  if (event.target.name === "palette") {
+    const selected = event.target.value;
+    firstPalette = currentSlide % 2 === 0
+      ? selected
+      : selected === "dark" ? "light" : "dark";
+    renderSlide();
+    return;
+  }
+  updateSlideFromEvent(event);
+});
+form.addEventListener("click", (event) => {
+  const removeButton = event.target.closest(".delete-slide");
+  if (removeButton) removeSlide(removeButton.closest(".slide-editor"));
+});
+addSlideButton.addEventListener("click", addSlide);
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   refreshCarousel();
 });
-form.addEventListener("change", (event) => {
-  if (event.target.name === "palette") refreshCarousel();
-});
 previousButton.addEventListener("click", () => moveSlide(-1));
 nextButton.addEventListener("click", () => moveSlide(1));
-downloadButton.addEventListener("click", downloadCurrentSlide);
+downloadButton.addEventListener("click", exportCarousel);
 
 refreshCarousel(0);
