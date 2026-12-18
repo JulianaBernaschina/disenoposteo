@@ -4,7 +4,7 @@ const palettes = {
     backgroundEnd: "#2b4384",
     text: "#e6e9fa",
     muted: "#b6c4eb",
-    highlight: "#4b839a",
+    highlight: "#a4e6ed",
     rule: "rgba(207, 220, 255, .18)",
     logo: "./assets/faro-logo-light.png",
   },
@@ -13,10 +13,22 @@ const palettes = {
     backgroundEnd: "#4b96a8",
     text: "#f3fbff",
     muted: "#d7edf2",
-    highlight: "#75bfd0",
+    highlight: "#a4e6ed",
     rule: "rgba(225, 247, 250, .24)",
     logo: "./assets/faro-logo-dark.png",
   },
+};
+
+const gradientPositions = {
+  "top-left": { x: 260, y: 320 },
+  "top-center": { x: 540, y: 320 },
+  "top-right": { x: 920, y: 320 },
+  "center-left": { x: 260, y: 700 },
+  center: { x: 540, y: 700 },
+  "center-right": { x: 920, y: 730 },
+  "bottom-left": { x: 260, y: 1030 },
+  "bottom-center": { x: 540, y: 1030 },
+  "bottom-right": { x: 920, y: 1030 },
 };
 
 const iconPaths = {
@@ -63,7 +75,6 @@ const additionalIcons = [
 
 let slides = [];
 let currentSlide = 0;
-let firstPalette = "dark";
 let currentPalette = palettes.dark;
 
 function escapeHTML(value) {
@@ -84,8 +95,7 @@ function keepArticlesTogether(value) {
 }
 
 function getPalette(index) {
-  const isDark = index % 2 === 0 ? firstPalette === "dark" : firstPalette === "light";
-  return isDark ? palettes.dark : palettes.light;
+  return index % 2 === 0 ? palettes.dark : palettes.light;
 }
 
 function updateSuggestions(editor, slide) {
@@ -114,6 +124,7 @@ function readSlides() {
       body: read("body"),
       icon: read("icon"),
       weight: read("weight"),
+      gradientPosition: read("gradientPosition"),
     };
     updateSuggestions(editor, slide);
     editor.querySelector(".slide-kind").textContent = {
@@ -147,9 +158,6 @@ function renderSlide() {
   slideEditors.forEach((editor, index) => {
     editor.hidden = index !== currentSlide;
     editor.open = index === currentSlide;
-  });
-  form.querySelectorAll('input[name="palette"]').forEach((input) => {
-    input.checked = (currentPalette === palettes.dark ? "dark" : "light") === input.value;
   });
   syncSlideEditorControls();
   content.innerHTML = createSlideSvg(slide, currentSlide, currentPalette);
@@ -237,12 +245,15 @@ function svgText(lines, x, y, lineHeight, fontSize, weight, color, fontFamily, t
 function createSlideSvg(slide, index, palette) {
   const layout = slide.layout;
   const isFinal = layout === "final";
+  const gradientPosition = gradientPositions[slide.gradientPosition] || gradientPositions["center-right"];
+  const ringsX = gradientPosition.x + 160;
+  const ringsY = gradientPosition.y + 380;
   const title = keepArticlesTogether(slide.title);
   const headingSize = layout === "list" ? 77 : isFinal ? 78 : 83;
-  const headingLineHeight = layout === "list" ? 91 : isFinal ? 90 : 96;
+  const headingLineHeight = layout === "list" ? 91 : 90;
   measureContext.font = `${slide.weight} ${headingSize}px Barlow, sans-serif`;
   const titleLines = wrapText(measureContext, title, 900);
-  let titleY = layout === "cover" ? 405 : isFinal ? 490 : layout === "list" ? 390 : 435;
+  let titleY = layout === "cover" ? 455 : isFinal ? 500 : layout === "list" ? 390 : 435;
   let header = "";
 
   if (layout === "text") {
@@ -266,7 +277,9 @@ function createSlideSvg(slide, index, palette) {
     keepArticlesTogether(slide.highlight),
     palette.highlight,
   );
-  const ruleY = titleY + titleLines.length * headingLineHeight + 20;
+  const ruleY = layout === "list"
+    ? titleY + titleLines.length * headingLineHeight + 20
+    : titleY + (titleLines.length - 1) * headingLineHeight + (layout === "cover" ? 80 : 58);
   const rule = isFinal
     ? ""
     : `<line x1="88" y1="${ruleY}" x2="200" y2="${ruleY}" stroke="${palette.muted}" stroke-opacity=".65" stroke-width="2"/>`;
@@ -286,10 +299,10 @@ function createSlideSvg(slide, index, palette) {
       ["personCheck", "Responsabilidad"],
     ];
     const slotWidth = 904 / values.length;
-    const iconSize = 48;
+    const iconSize = 44;
     const icons = values.map(([icon, label], itemIndex) => {
       const center = 88 + slotWidth * (itemIndex + 0.5);
-      return `${svgIcon(icon, center - iconSize / 2, 925, iconSize, palette.text)}<text x="${center}" y="1005" text-anchor="middle" fill="${palette.muted}" font-family="Barlow, sans-serif" font-size="24">${label}</text>`;
+      return `${svgIcon(icon, center - iconSize / 2, 915, iconSize, palette.text)}<text x="${center}" y="1000" text-anchor="middle" fill="${palette.muted}" font-family="Barlow, sans-serif" font-size="24">${label}</text>`;
     }).join("");
     contentMarkup = `${bodyMarkup}<line x1="88" y1="865" x2="992" y2="865" stroke="${palette.rule}" stroke-width="2"/>${icons}`;
   } else if (layout === "list") {
@@ -337,9 +350,9 @@ function createSlideSvg(slide, index, palette) {
         </radialGradient>
       </defs>
       <rect width="1080" height="1350" fill="url(#background)"/>
-      <circle cx="920" cy="730" r="360" fill="url(#orb)"/>
-      <circle cx="1080" cy="1110" r="325" fill="url(#rings)"/>
-      <circle cx="1080" cy="1110" r="245" fill="none" stroke="${palette.highlight}" stroke-opacity=".12" stroke-width="2"/>
+      <circle cx="${gradientPosition.x}" cy="${gradientPosition.y}" r="360" fill="url(#orb)"/>
+      <circle cx="${ringsX}" cy="${ringsY}" r="325" fill="url(#rings)"/>
+      <circle cx="${ringsX}" cy="${ringsY}" r="245" fill="none" stroke="${palette.highlight}" stroke-opacity=".12" stroke-width="2"/>
       ${header}${titleMarkup}${rule}${contentMarkup}
     </svg>`;
 }
@@ -608,6 +621,7 @@ function addSlide() {
     body: "Escribe aquí el contenido de esta lámina.",
     icon: "none",
     weight: "400",
+    gradientPosition: "center-right",
   };
   Object.entries(initialValues).forEach(([field, value]) => {
     clone.querySelector(`[data-field="${field}"]`).value = value;
@@ -615,7 +629,7 @@ function addSlide() {
   clone.querySelector(".slide-kind").textContent = "Título y texto";
   clone.open = true;
   clone.hidden = false;
-  form.insertBefore(clone, form.querySelector(".palette-field"));
+  form.insertBefore(clone, form.querySelector(".editor-note"));
   slideEditors = [...form.querySelectorAll(".slide-editor")];
   currentSlide = slideEditors.length - 1;
   refreshCarousel(currentSlide);
@@ -647,14 +661,6 @@ function updateSlideFromEvent(event) {
 slideEditors = [...form.querySelectorAll(".slide-editor")];
 form.addEventListener("input", updateSlideFromEvent);
 form.addEventListener("change", (event) => {
-  if (event.target.name === "palette") {
-    const selected = event.target.value;
-    firstPalette = currentSlide % 2 === 0
-      ? selected
-      : selected === "dark" ? "light" : "dark";
-    renderSlide();
-    return;
-  }
   updateSlideFromEvent(event);
 });
 form.addEventListener("click", (event) => {
