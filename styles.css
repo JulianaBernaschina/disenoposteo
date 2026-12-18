@@ -199,6 +199,7 @@ select { min-height: 37px; padding: 8px 10px; cursor: pointer; }
   flex-direction: column;
   overflow: hidden;
   isolation: isolate;
+  container-type: inline-size;
   color: var(--card-text);
   background: linear-gradient(180deg, var(--card-bg) 5%, var(--card-bg) 42%, var(--card-bg-end) 100%);
   box-shadow: 0 18px 48px rgba(20, 32, 72, .19), 0 2px 6px rgba(20, 32, 72, .08);
@@ -229,20 +230,20 @@ select { min-height: 37px; padding: 8px 10px; cursor: pointer; }
 .post-content { position: absolute; z-index: 1; top: 27%; right: 8.15%; bottom: 14%; left: 8.15%; display: flex; flex-direction: column; justify-content: flex-start; }
 .post-content[data-layout="cover"] { top: 29%; }
 .post-content[data-layout="final"] { top: 32%; }
-.post-kicker { margin-bottom: 14px; color: var(--card-muted); font-family: "Montserrat", sans-serif; font-size: 8px; font-weight: 600; letter-spacing: 1.1px; text-transform: uppercase; }
-.post-icon { width: clamp(18px, 1.7vw, 23px); height: clamp(18px, 1.7vw, 23px); margin-bottom: 12px; color: var(--card-highlight); }
+.post-kicker { margin-bottom: 14px; color: var(--card-muted); font-family: "Montserrat", sans-serif; font-size: clamp(7px, 2.1cqw, 8px); font-weight: 600; letter-spacing: 1.1px; text-transform: uppercase; }
+.post-icon { width: clamp(16px, 5.8cqw, 23px); height: clamp(16px, 5.8cqw, 23px); margin-bottom: 12px; color: var(--card-highlight); }
 .post-icon svg, .post-list-icon svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.post-title { max-width: 100%; margin: 0; color: var(--card-text); font-family: var(--display); font-size: clamp(25px, 2.45vw, 31px); font-weight: var(--title-weight, 700); line-height: 1.17; letter-spacing: -.6px; text-wrap: pretty; white-space: pre-line; }
+.post-title { max-width: 100%; margin: 0; color: var(--card-text); font-family: var(--display); font-size: clamp(20px, 8cqw, 31px); font-weight: var(--title-weight, 700); line-height: 1.17; letter-spacing: -.6px; text-wrap: pretty; white-space: pre-line; }
 .post-title em, .post-point-title em { color: var(--card-highlight); font-style: italic; }
-.post-summary { max-width: 100%; margin: 18px 0 0; color: var(--card-muted); font-size: clamp(13px, 1.35vw, 15px); font-weight: 300; line-height: 1.7; }
-.post-rule { width: 44px; height: 1px; margin: 18px 0 0; border: 0; background: var(--card-muted); opacity: .65; }
-.post-point-number { display: block; margin: 0 0 14px; color: var(--card-muted); font-size: 11px; font-weight: 700; letter-spacing: 1.5px; }
-.post-point-title { max-width: 100%; margin: 0; color: var(--card-text); font-family: var(--display); font-size: clamp(24px, 2.2vw, 29px); font-weight: var(--title-weight, 700); line-height: 1.23; letter-spacing: -.6px; text-wrap: pretty; white-space: pre-line; }
+.post-summary { max-width: 100%; margin: 18px 0 0; color: var(--card-muted); font-size: clamp(12px, 4cqw, 15px); font-weight: 300; line-height: 1.7; }
+.post-rule { width: 11.5cqw; height: 1px; margin: 18px 0 0; border: 0; background: var(--card-muted); opacity: .65; }
+.post-point-number { display: block; margin: 0 0 14px; color: var(--card-muted); font-size: clamp(9px, 2.9cqw, 11px); font-weight: 700; letter-spacing: 1.5px; }
+.post-point-title { max-width: 100%; margin: 0; color: var(--card-text); font-family: var(--display); font-size: clamp(20px, 7.5cqw, 29px); font-weight: var(--title-weight, 700); line-height: 1.23; letter-spacing: -.6px; text-wrap: pretty; white-space: pre-line; }
 .post-list { display: grid; margin: 14px 0 0; padding: 0; list-style: none; }
-.post-list li { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-top: 1px solid var(--card-rule); color: var(--card-muted); font-size: clamp(12px, 1.3vw, 14px); font-weight: 400; line-height: 1.35; }
-.post-list-icon { flex: 0 0 17px; width: 17px; height: 17px; margin-top: 1px; color: var(--card-highlight); }
-.post-list-number { flex: 0 0 20px; color: var(--card-muted); font-family: "Montserrat", sans-serif; font-size: 9px; }
-.post-footer { position: absolute; right: 8.15%; bottom: 6.8%; left: 8.15%; display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--card-muted); font-size: clamp(8px, 1vw, 11px); font-weight: 300; letter-spacing: .3px; }
+.post-list li { display: flex; align-items: flex-start; gap: 2.6cqw; padding: 2.1cqw 0; border-top: 1px solid var(--card-rule); color: var(--card-muted); font-size: clamp(11px, 3.8cqw, 14px); font-weight: 400; line-height: 1.35; }
+.post-list-icon { flex: 0 0 4.4cqw; width: 4.4cqw; height: 4.4cqw; margin-top: 1px; color: var(--card-highlight); }
+.post-list-number { flex: 0 0 5.2cqw; color: var(--card-muted); font-family: "Montserrat", sans-serif; font-size: clamp(8px, 2.3cqw, 9px); }
+.post-footer { position: absolute; right: 8.15%; bottom: 6.8%; left: 8.15%; display: flex; align-items: center; justify-content: space-between; gap: 2.6cqw; color: var(--card-muted); font-size: clamp(7px, 2.4cqw, 10px); font-weight: 300; letter-spacing: .3px; }
 .post-website { font-family: "Montserrat", sans-serif; font-size: inherit; white-space: nowrap; }
 .post-counter { color: var(--card-muted); font-family: "Montserrat", sans-serif; font-size: inherit; text-align: right; white-space: nowrap; }
 
