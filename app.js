@@ -47,7 +47,10 @@ const previousButton = document.querySelector(".previous");
 const nextButton = document.querySelector(".next");
 const downloadButton = document.querySelector("#download-button");
 const exportStatus = document.querySelector("#export-status");
-const slideEditors = [...document.querySelectorAll(".slide-editor")];
+const addSlideButton = document.querySelector("#add-slide");
+const slideCountLabel = document.querySelector("#slide-count-label");
+const slideCountTag = document.querySelector("#slide-count-tag");
+let slideEditors = [...document.querySelectorAll(".slide-editor")];
 
 let slides = [];
 let currentSlide = 0;
