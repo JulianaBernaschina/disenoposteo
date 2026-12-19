@@ -259,7 +259,16 @@ Monitoreo, análisis y mejora continua</textarea>
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 4 6 6-6 6" /></svg>
           </button>
         </div>
-        <p class="move-hint">Arrastra títulos, textos o filas para moverlos verticalmente. También puedes enfocarlos y usar ↑ / ↓ (Shift para pasos mayores); la exportación conserva sus posiciones.</p>
+        <p class="move-hint">Selecciona un elemento para ajustar su posición vertical o arrástralo directamente. La exportación conserva la posición de la vista previa.</p>
+        <div class="move-controls" aria-label="Ajustar posición vertical de la vista previa">
+          <label for="move-target">Elemento
+            <select id="move-target"></select>
+          </label>
+          <label for="vertical-position">Posición vertical
+            <input id="vertical-position" type="range" min="-1350" max="1350" step="4" value="0" />
+          </label>
+          <output id="vertical-position-value" for="vertical-position">0 px</output>
+        </div>
 
         <div class="preview-controls">
           <div class="slide-dots" id="slide-dots" aria-label="Seleccionar lámina"></div>
@@ -272,6 +281,6 @@ Monitoreo, análisis y mejora continua</textarea>
         <p class="export-status" id="export-status" aria-live="polite"></p>
       </section>
     </main>
-    <script src="./app.js?v=4"></script>
+    <script src="./app.js?v=5"></script>
   </body>
 </html>

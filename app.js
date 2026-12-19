@@ -54,6 +54,9 @@ const addSlideButton = document.querySelector("#add-slide");
 const slideCountLabel = document.querySelector("#slide-count-label");
 const slideCountTag = document.querySelector("#slide-count-tag");
 const exportLabel = document.querySelector("#export-label");
+const moveTarget = document.querySelector("#move-target");
+const verticalPosition = document.querySelector("#vertical-position");
+const verticalPositionValue = document.querySelector("#vertical-position-value");
 const measureContext = document.createElement("canvas").getContext("2d");
 let slideEditors = [...document.querySelectorAll(".slide-editor")];
 const additionalIcons = [
@@ -217,6 +220,7 @@ function renderSlide() {
   });
   syncSlideEditorControls();
   content.innerHTML = createSlideSvg(slide, currentSlide, currentPalette);
+  syncVerticalMoveControls();
   counter.textContent = currentSlide === 0
     ? "DESLIZA →"
     : `${String(currentSlide + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
@@ -295,6 +299,45 @@ function saveVerticalOffset(element, offset) {
   editor.dataset.verticalOffsets = JSON.stringify(offsets);
   if (slides[currentSlide]) slides[currentSlide].verticalOffsets = offsets;
   element.setAttribute("transform", `translate(0 ${offset})`);
+  if (moveTarget.value === id) updateVerticalPositionControl(offset);
+}
+
+function updateVerticalPositionControl(offset) {
+  verticalPosition.value = String(Math.round(offset));
+  verticalPositionValue.textContent = `${Math.round(offset)} px`;
+}
+
+function syncVerticalMoveControls(selectedId = moveTarget.value) {
+  const elements = [...content.querySelectorAll("[data-move-id]")];
+  moveTarget.replaceChildren(...elements.map((element) => {
+    const option = document.createElement("option");
+    option.value = element.dataset.moveId;
+    option.textContent = element.getAttribute("aria-label").replace(/^Mover /, "").replace(/ verticalmente$/, "");
+    return option;
+  }));
+  const selection = elements.find((element) => element.dataset.moveId === selectedId) ||
+    elements.find((element) => element.dataset.moveId === "body") ||
+    elements[0];
+  if (!selection) {
+    verticalPosition.disabled = true;
+    return;
+  }
+  verticalPosition.disabled = false;
+  const bounds = selection.getBBox();
+  verticalPosition.min = String(Math.ceil(24 - bounds.y));
+  verticalPosition.max = String(Math.floor(1326 - bounds.y - bounds.height));
+  moveTarget.value = selection.dataset.moveId;
+  const offset = slides[currentSlide].verticalOffsets[selection.dataset.moveId] || 0;
+  updateVerticalPositionControl(offset);
+}
+
+function setSelectedVerticalPosition() {
+  const selectedId = moveTarget.value;
+  const element = [...content.querySelectorAll("[data-move-id]")]
+    .find((candidate) => candidate.dataset.moveId === selectedId);
+  if (!element) return;
+  const offset = clampVerticalOffset(element, Number(verticalPosition.value));
+  saveVerticalOffset(element, offset);
 }
 
 function startVerticalDrag(event) {
@@ -303,6 +346,7 @@ function startVerticalDrag(event) {
   const svg = event.target.closest(".post-artwork");
   if (!element || !svg) return;
   event.preventDefault();
+  syncVerticalMoveControls(element.dataset.moveId);
   verticalDrag = {
     element,
     pointerId: event.pointerId,
@@ -855,6 +899,8 @@ form.addEventListener("submit", (event) => {
   event.preventDefault();
   refreshCarousel();
 });
+moveTarget.addEventListener("change", () => syncVerticalMoveControls(moveTarget.value));
+verticalPosition.addEventListener("input", setSelectedVerticalPosition);
 previousButton.addEventListener("click", () => moveSlide(-1));
 nextButton.addEventListener("click", () => moveSlide(1));
 downloadButton.addEventListener("click", exportCarousel);
