@@ -533,12 +533,19 @@ function createSlideSvg(slide, index, palette) {
         ? `<line x1="88" y1="${lastLineY + dividerGap}" x2="992" y2="${lastLineY + dividerGap}" stroke="${palette.rule}" stroke-width="2"/>`
         : "";
       y = lastLineY + dividerGap + rowGap;
-      return movableSvg(
-        `list-item-${itemIndex}`,
-        `${marker}${text}${divider}`,
+      const movableMarker = movableSvg(
+        `list-icon-${itemIndex}`,
+        marker,
         slide.verticalOffsets,
-        `elemento ${itemIndex + 1}`,
+        `ícono del elemento ${itemIndex + 1}`,
       );
+      const movableText = movableSvg(
+        `list-item-${itemIndex}`,
+        `${text}${divider}`,
+        slide.verticalOffsets,
+        `texto del elemento ${itemIndex + 1}`,
+      );
+      return `${movableMarker}${movableText}`;
     }).join("");
     if (!items.length) contentMarkup = `<text x="88" y="${listBottom}" fill="${palette.muted}" font-family="Barlow, sans-serif" font-size="36">Agrega elementos, uno por línea.</text>`;
   } else if (slide.body) {
