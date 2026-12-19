@@ -204,6 +204,10 @@ select { min-height: 37px; padding: 8px 10px; cursor: pointer; }
 .post-logo { display: block; width: 100%; height: auto; }
 .post-content { position: absolute; z-index: 1; inset: 0; }
 .post-artwork { display: block; width: 100%; height: 100%; }
+.post-artwork .movable-element { cursor: grab; touch-action: none; }
+.post-artwork .movable-element:active { cursor: grabbing; }
+.post-artwork .movable-element:focus-visible { outline: 2px solid var(--card-highlight); outline-offset: 4px; }
+.move-hint { margin: 10px 0 0; color: #748199; font-size: 10px; line-height: 1.5; text-align: center; }
 .post-kicker { margin-bottom: 14px; color: var(--card-muted); font-family: "Montserrat", sans-serif; font-size: clamp(7px, 2.1cqw, 8px); font-weight: 600; letter-spacing: 1.1px; text-transform: uppercase; }
 .post-icon { width: clamp(16px, 5.8cqw, 23px); height: clamp(16px, 5.8cqw, 23px); margin-bottom: 12px; color: var(--card-highlight); }
 .post-icon svg, .post-list-icon svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }

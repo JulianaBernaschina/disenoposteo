@@ -65,6 +65,7 @@ const additionalIcons = [
 let slides = [];
 let currentSlide = 0;
 let currentPalette = brandPalette;
+let verticalDrag = null;
 
 function escapeHTML(value) {
   return value.replace(/[&<>"']/g, (character) => ({
@@ -106,6 +107,10 @@ function getListItems(body) {
   return body.split("\n").map((item) => item.trim()).filter(Boolean);
 }
 
+function getVerticalOffsets(editor) {
+  return editor.dataset.verticalOffsets ? JSON.parse(editor.dataset.verticalOffsets) : {};
+}
+
 function readSlides() {
   slideEditors = [...form.querySelectorAll(".slide-editor")];
   slides = slideEditors.map((editor) => {
@@ -120,6 +125,7 @@ function readSlides() {
       listIcons: listIconEditor
         ? [...listIconEditor.querySelectorAll("select")].map((select) => select.value)
         : [],
+      verticalOffsets: getVerticalOffsets(editor),
       weight: read("weight"),
       gradientPosition: read("gradientPosition"),
     };
@@ -270,6 +276,65 @@ function svgIcon(name, x, y, size, color) {
   return `<g transform="translate(${x} ${y}) scale(${scale})" fill="none" stroke="${color}" stroke-width="${1.6 / scale}" stroke-linecap="round" stroke-linejoin="round">${paths}</g>`;
 }
 
+function movableSvg(id, markup, offsets, label) {
+  const offset = offsets[id] || 0;
+  return `<g class="movable-element" data-move-id="${escapeHTML(id)}" tabindex="0" role="button" aria-label="Mover ${escapeHTML(label)} verticalmente" aria-keyshortcuts="ArrowUp ArrowDown" transform="translate(0 ${offset})">${markup}</g>`;
+}
+
+function clampVerticalOffset(element, offset) {
+  const bounds = element.getBBox();
+  return Math.max(24 - bounds.y, Math.min(offset, 1326 - bounds.y - bounds.height));
+}
+
+function saveVerticalOffset(element, offset) {
+  const id = element.dataset.moveId;
+  const editor = slideEditors[currentSlide];
+  if (!id || !editor) return;
+  const offsets = getVerticalOffsets(editor);
+  offsets[id] = offset;
+  editor.dataset.verticalOffsets = JSON.stringify(offsets);
+  if (slides[currentSlide]) slides[currentSlide].verticalOffsets = offsets;
+  element.setAttribute("transform", `translate(0 ${offset})`);
+}
+
+function startVerticalDrag(event) {
+  if (event.button !== 0 || event.target.closest("select, input, textarea, button")) return;
+  const element = event.target.closest("[data-move-id]");
+  const svg = event.target.closest(".post-artwork");
+  if (!element || !svg) return;
+  event.preventDefault();
+  verticalDrag = {
+    element,
+    pointerId: event.pointerId,
+    startY: event.clientY,
+    startOffset: Number(getVerticalOffsets(slideEditors[currentSlide])[element.dataset.moveId] || 0),
+    scale: 1350 / svg.getBoundingClientRect().height,
+  };
+  element.setPointerCapture?.(event.pointerId);
+}
+
+function moveVertically(event) {
+  if (!verticalDrag || event.pointerId !== verticalDrag.pointerId) return;
+  const { element, startY, startOffset, scale } = verticalDrag;
+  const nextOffset = clampVerticalOffset(element, startOffset + (event.clientY - startY) * scale);
+  saveVerticalOffset(element, nextOffset);
+}
+
+function finishVerticalDrag(event) {
+  if (verticalDrag && event.pointerId !== verticalDrag.pointerId) return;
+  verticalDrag = null;
+}
+
+function nudgeVertically(event) {
+  const element = event.target.closest("[data-move-id]");
+  if (!element || !["ArrowUp", "ArrowDown"].includes(event.key)) return;
+  event.preventDefault();
+  const editor = slideEditors[currentSlide];
+  const offset = getVerticalOffsets(editor)[element.dataset.moveId] || 0;
+  const step = event.shiftKey ? 24 : 8;
+  saveVerticalOffset(element, clampVerticalOffset(element, offset + (event.key === "ArrowUp" ? -step : step)));
+}
+
 function svgTitleLine(line, title, highlight, color, accent) {
   const phraseStart = highlight ? title.toLocaleLowerCase().indexOf(highlight.toLocaleLowerCase()) : -1;
   const phraseEnd = phraseStart < 0 ? -1 : phraseStart + highlight.length;
@@ -326,7 +391,7 @@ function createSlideSvg(slide, index, palette) {
     header = `<text x="${contentX}" y="360" fill="${palette.muted}" font-family="Montserrat, sans-serif" font-size="24" font-weight="600" letter-spacing="3">IDEA CLAVE</text>`;
   }
 
-  const titleIcon = hasTitleIcon
+  const titleIconMarkup = hasTitleIcon
     ? svgIcon(
       slide.icon,
       contentX,
@@ -334,6 +399,9 @@ function createSlideSvg(slide, index, palette) {
       44,
       palette.highlight,
     )
+    : "";
+  const titleIcon = titleIconMarkup
+    ? movableSvg("icon", titleIconMarkup, slide.verticalOffsets, "ícono")
     : "";
   const titleMarkup = svgText(
     titleLines,
@@ -354,12 +422,18 @@ function createSlideSvg(slide, index, palette) {
   const rule = isFinal
     ? ""
     : `<line x1="${contentX}" y1="${ruleY}" x2="${contentX + 112}" y2="${ruleY}" stroke="${palette.muted}" stroke-opacity=".65" stroke-width="2"/>`;
+  const titleBlock = movableSvg("title", `${header}${titleMarkup}${rule}`, slide.verticalOffsets, "título");
   let contentMarkup = "";
 
   if (isFinal) {
     const titleBottom = titleY + (titleLines.length - 1) * headingLineHeight + headingSize;
     const bodyLayout = layoutBodyText(slide.body, 900, 36, 24, 810, titleBottom + 32);
-    const bodyMarkup = svgText(bodyLayout.lines, 88, bodyLayout.y, bodyLayout.lineHeight, bodyLayout.fontSize, 300, palette.muted, "Barlow, sans-serif");
+    const bodyMarkup = movableSvg(
+      "body",
+      svgText(bodyLayout.lines, 88, bodyLayout.y, bodyLayout.lineHeight, bodyLayout.fontSize, 300, palette.muted, "Barlow, sans-serif"),
+      slide.verticalOffsets,
+      "texto",
+    );
     const values = [
       ["shield", "Confianza"],
       ["balance", "Ética"],
@@ -370,7 +444,8 @@ function createSlideSvg(slide, index, palette) {
     const iconSize = 44;
     const icons = values.map(([icon, label], itemIndex) => {
       const center = 88 + slotWidth * (itemIndex + 0.5);
-      return `${svgIcon(icon, center - iconSize / 2, 915, iconSize, palette.text)}<text x="${center}" y="1000" text-anchor="middle" fill="${palette.muted}" font-family="Barlow, sans-serif" font-size="24">${label}</text>`;
+      const itemMarkup = `${svgIcon(icon, center - iconSize / 2, 915, iconSize, palette.text)}<text x="${center}" y="1000" text-anchor="middle" fill="${palette.muted}" font-family="Barlow, sans-serif" font-size="24">${label}</text>`;
+      return movableSvg(`icon-${itemIndex}`, itemMarkup, slide.verticalOffsets, `${label}`);
     }).join("");
     contentMarkup = `${bodyMarkup}<line x1="88" y1="865" x2="992" y2="865" stroke="${palette.rule}" stroke-width="2"/>${icons}`;
   } else if (layout === "list") {
@@ -414,7 +489,12 @@ function createSlideSvg(slide, index, palette) {
         ? `<line x1="88" y1="${lastLineY + dividerGap}" x2="992" y2="${lastLineY + dividerGap}" stroke="${palette.rule}" stroke-width="2"/>`
         : "";
       y = lastLineY + dividerGap + rowGap;
-      return `${marker}${text}${divider}`;
+      return movableSvg(
+        `list-item-${itemIndex}`,
+        `${marker}${text}${divider}`,
+        slide.verticalOffsets,
+        `elemento ${itemIndex + 1}`,
+      );
     }).join("");
     if (!items.length) contentMarkup = `<text x="88" y="${listBottom}" fill="${palette.muted}" font-family="Barlow, sans-serif" font-size="36">Agrega elementos, uno por línea.</text>`;
   } else if (slide.body) {
@@ -424,10 +504,16 @@ function createSlideSvg(slide, index, palette) {
     const minBodyTop = ruleY + 38;
     const bodyBottom = layout === "cover" ? 1030 : 1110;
     const bodyLayout = layoutBodyText(slide.body, bodyWidth, layout === "cover" ? 36 : 39, 24, bodyBottom, minBodyTop);
-    const bodyMarkup = svgText(bodyLayout.lines, bodyX, bodyLayout.y, bodyLayout.lineHeight, bodyLayout.fontSize, 300, palette.muted, "Barlow, sans-serif");
+    const bodyMarkup = movableSvg(
+      "body",
+      svgText(bodyLayout.lines, bodyX, bodyLayout.y, bodyLayout.lineHeight, bodyLayout.fontSize, 300, palette.muted, "Barlow, sans-serif"),
+      slide.verticalOffsets,
+      "texto",
+    );
     const iconY = bodyLayout.y + ((bodyLayout.lines.length - 1) * bodyLayout.lineHeight) / 2 -
       bodyLayout.fontSize * 0.4 - iconSize / 2;
-    const bodyIcon = hasBodyIcon ? svgIcon(slide.icon, contentX, iconY, iconSize, palette.highlight) : "";
+    const bodyIconMarkup = hasBodyIcon ? svgIcon(slide.icon, contentX, iconY, iconSize, palette.highlight) : "";
+    const bodyIcon = bodyIconMarkup ? movableSvg("icon", bodyIconMarkup, slide.verticalOffsets, "ícono") : "";
     contentMarkup = `${bodyIcon}${bodyMarkup}`;
   }
 
@@ -448,7 +534,7 @@ function createSlideSvg(slide, index, palette) {
       </defs>
       <rect width="1080" height="1350" fill="url(#background)"/>
       <rect width="1080" height="1350" fill="url(#orb)"/>
-      ${header}${titleIcon}${titleMarkup}${rule}${contentMarkup}
+      ${titleIcon}${titleBlock}${contentMarkup}
     </svg>`;
 }
 
@@ -709,6 +795,7 @@ function addSlide() {
     return;
   }
   const clone = slideEditors[currentSlide].cloneNode(true);
+  clone.dataset.verticalOffsets = "{}";
   const initialValues = {
     layout: "text",
     title: "Nueva idea",
@@ -771,5 +858,10 @@ form.addEventListener("submit", (event) => {
 previousButton.addEventListener("click", () => moveSlide(-1));
 nextButton.addEventListener("click", () => moveSlide(1));
 downloadButton.addEventListener("click", exportCarousel);
+content.addEventListener("pointerdown", startVerticalDrag);
+content.addEventListener("pointermove", moveVertically);
+content.addEventListener("pointerup", finishVerticalDrag);
+content.addEventListener("pointercancel", finishVerticalDrag);
+content.addEventListener("keydown", nudgeVertically);
 
 refreshCarousel(0);
