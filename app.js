@@ -21,6 +21,7 @@ const gradientPositions = {
 };
 
 const iconPaths = {
+  lighthouse: '<path d="M12 2v3M7 8h10l2 3H5l2-3Zm-1 3-2 10h12l-2-10M4 13h16M3 21h18M8 16h8"/><path d="M8 8a4 4 0 0 1 8 0"/>',
   bulb: '<path d="M9 18h6M10 22h4M8.2 14.5A7 7 0 1 1 15.8 14.5c-.9.7-1.3 1.4-1.5 2.5h-4.6c-.2-1.1-.6-1.8-1.5-2.5Z"/><path d="M10 9a2 2 0 0 1 2-2"/>',
   shield: '<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/>',
   people: '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
@@ -63,6 +64,11 @@ const additionalIcons = [
   ["lock", "Candado"], ["target", "Objetivo"], ["chart", "Gráfico"],
   ["network", "Red"], ["sparkle", "Destello"], ["document", "Documento"],
   ["key", "Llave"], ["globe", "Globo"], ["heart", "Corazón"],
+];
+const iconLabels = [
+  ["none", "Sin ícono"], ["lighthouse", "Faro"], ["bulb", "Idea"],
+  ["shield", "Escudo"], ["people", "Personas"], ["balance", "Balance"],
+  ["cycle", "Ciclo"], ["check", "Check"], ...additionalIcons,
 ];
 
 let slides = [];
@@ -119,6 +125,7 @@ function readSlides() {
   slides = slideEditors.map((editor) => {
     const read = (field) => editor.querySelector(`[data-field="${field}"]`).value.trim();
     const listIconEditor = editor.querySelector(".list-icon-editor");
+    const illustrationEditor = editor.querySelector(".illustration-editor");
     const slide = {
       layout: read("layout"),
       title: read("title").replace(/[ \t]+/g, " "),
@@ -127,6 +134,10 @@ function readSlides() {
       icon: read("icon"),
       listIcons: listIconEditor
         ? [...listIconEditor.querySelectorAll("select")].map((select) => select.value)
+        : [],
+      largeIllustration: illustrationEditor?.querySelector('[data-field="largeIllustration"]').checked ?? false,
+      illustrationIcons: illustrationEditor
+        ? [...illustrationEditor.querySelectorAll('[data-field^="illustrationIcon"]')].map((select) => select.value)
         : [],
       verticalOffsets: getVerticalOffsets(editor),
       weight: read("weight"),
@@ -196,6 +207,53 @@ function syncListIconEditor(editor, slide, iconSelect) {
   });
 }
 
+function syncIllustrationEditor(editor, slide) {
+  let container = editor.querySelector(".illustration-editor");
+  if (!container) {
+    container = document.createElement("div");
+    container.className = "illustration-editor";
+    editor.querySelector('[data-field="body"]').closest("label").after(container);
+
+    const toggleLabel = document.createElement("label");
+    toggleLabel.className = "illustration-toggle";
+    const toggle = document.createElement("input");
+    toggle.type = "checkbox";
+    toggle.dataset.field = "largeIllustration";
+    const toggleText = document.createElement("span");
+    toggleText.textContent = "Agregar ilustración grande opcional";
+    toggleLabel.append(toggle, toggleText);
+    container.append(toggleLabel);
+
+    const choices = document.createElement("div");
+    choices.className = "illustration-choices";
+    [0, 1].forEach((index) => {
+      const label = document.createElement("label");
+      label.textContent = `Ícono grande ${index + 1}`;
+      const select = document.createElement("select");
+      select.dataset.field = `illustrationIcon${index}`;
+      iconLabels.forEach(([value, name]) => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = name;
+        select.append(option);
+      });
+      label.append(select);
+      choices.append(label);
+    });
+    container.append(choices);
+  }
+
+  const enabled = slide.largeIllustration && ["cover", "text"].includes(slide.layout);
+  container.hidden = !["cover", "text"].includes(slide.layout);
+  const toggle = container.querySelector('[data-field="largeIllustration"]');
+  toggle.checked = slide.largeIllustration;
+  const choices = container.querySelector(".illustration-choices");
+  choices.hidden = !enabled;
+  container.querySelectorAll('[data-field^="illustrationIcon"]').forEach((select, index) => {
+    select.value = slide.illustrationIcons[index] ?? (index === 0 ? "lighthouse" : "shield");
+  });
+}
+
 function applyPalette(slide) {
   currentPalette = getPalette();
   card.dataset.layout = slide.layout;
@@ -247,8 +305,9 @@ function syncSlideEditorControls() {
     editor.querySelector("summary span:first-child").textContent = `Lámina ${index + 1}`;
 
     const iconSelect = editor.querySelector('[data-field="icon"]');
-    iconSelect.closest("label").hidden = slides[index].layout === "final" || slides[index].layout === "list";
-    additionalIcons.forEach(([value, label]) => {
+    iconSelect.closest("label").hidden = slides[index].layout === "final" ||
+      slides[index].layout === "list" || slides[index].largeIllustration;
+    iconLabels.slice(1).forEach(([value, label]) => {
       if ([...iconSelect.options].some((option) => option.value === value)) return;
       const option = document.createElement("option");
       option.value = value;
@@ -256,6 +315,7 @@ function syncSlideEditorControls() {
       iconSelect.append(option);
     });
     syncListIconEditor(editor, slides[index], iconSelect);
+    syncIllustrationEditor(editor, slides[index]);
 
     let removeButton = editor.querySelector(".delete-slide");
     if (!removeButton) {
@@ -273,11 +333,11 @@ function syncSlideEditorControls() {
   exportLabel.textContent = `Exportar las ${slideEditors.length} láminas (.ZIP)`;
 }
 
-function svgIcon(name, x, y, size, color) {
+function svgIcon(name, x, y, size, color, strokeWidth = 1.6) {
   const paths = iconPaths[name];
   if (!paths) return "";
   const scale = size / 24;
-  return `<g transform="translate(${x} ${y}) scale(${scale})" fill="none" stroke="${color}" stroke-width="${1.6 / scale}" stroke-linecap="round" stroke-linejoin="round">${paths}</g>`;
+  return `<g transform="translate(${x} ${y}) scale(${scale})" fill="none" stroke="${color}" stroke-width="${strokeWidth / scale}" stroke-linecap="round" stroke-linejoin="round">${paths}</g>`;
 }
 
 function movableSvg(id, markup, offsets, label) {
@@ -418,10 +478,11 @@ function layoutBodyText(text, width, maxFontSize, minFontSize, bottomY, minTopY)
 function createSlideSvg(slide, index, palette) {
   const layout = slide.layout;
   const isFinal = layout === "final";
-  const hasTitleIcon = slide.icon !== "none" && (layout === "cover" || layout === "text");
-  const hasBodyIcon = slide.icon !== "none" && layout !== "list" && !isFinal && !hasTitleIcon;
+  const hasLargeIllustration = slide.largeIllustration && ["cover", "text"].includes(layout);
+  const hasTitleIcon = slide.icon !== "none" && (layout === "cover" || layout === "text") && !hasLargeIllustration;
+  const hasBodyIcon = slide.icon !== "none" && layout !== "list" && !isFinal && !hasTitleIcon && !hasLargeIllustration;
   const contentX = 88;
-  const contentWidth = 900;
+  const contentWidth = hasLargeIllustration ? 540 : 900;
   const gradientPosition = gradientPositions[slide.gradientPosition] || gradientPositions["center-right"];
   const title = keepArticlesTogether(slide.title);
   const headingSize = layout === "list" ? 77 : isFinal ? 78 : 83;
@@ -549,8 +610,8 @@ function createSlideSvg(slide, index, palette) {
     }).join("");
     if (!items.length) contentMarkup = `<text x="88" y="${listBottom}" fill="${palette.muted}" font-family="Barlow, sans-serif" font-size="36">Agrega elementos, uno por línea.</text>`;
   } else if (slide.body) {
-    const bodyX = hasBodyIcon ? 160 : contentX;
-    const bodyWidth = 1080 - bodyX - 88;
+    const bodyX = hasBodyIcon && !hasLargeIllustration ? 160 : contentX;
+    const bodyWidth = hasLargeIllustration ? 520 : 1080 - bodyX - 88;
     const iconSize = 44;
     const minBodyTop = ruleY + 38;
     const bodyBottom = layout === "cover" ? 1030 : 1110;
@@ -566,6 +627,20 @@ function createSlideSvg(slide, index, palette) {
     const bodyIconMarkup = hasBodyIcon ? svgIcon(slide.icon, contentX, iconY, iconSize, palette.highlight) : "";
     const bodyIcon = bodyIconMarkup ? movableSvg("icon", bodyIconMarkup, slide.verticalOffsets, "ícono") : "";
     contentMarkup = `${bodyIcon}${bodyMarkup}`;
+  }
+
+  if (hasLargeIllustration) {
+    const illustrationPositions = [
+      { x: 620, y: 545, size: 290 },
+      { x: 745, y: 760, size: 245 },
+    ];
+    const illustrationIcons = slide.illustrationIcons.map((icon, iconIndex) => {
+      if (icon === "none") return "";
+      const position = illustrationPositions[iconIndex];
+      const markup = svgIcon(icon, position.x, position.y, position.size, palette.text, 2.4);
+      return movableSvg(`illustration-icon-${iconIndex}`, markup, slide.verticalOffsets, `${iconLabels.find(([value]) => value === icon)?.[1] || "ícono"} grande`);
+    }).join("");
+    contentMarkup += illustrationIcons;
   }
 
   return `
@@ -860,6 +935,12 @@ function addSlide() {
     clone.querySelector(`[data-field="${field}"]`).value = value;
   });
   clone.querySelector(".list-icon-editor")?.replaceChildren();
+  const illustrationEditor = clone.querySelector(".illustration-editor");
+  if (illustrationEditor) {
+    illustrationEditor.querySelector('[data-field="largeIllustration"]').checked = false;
+    illustrationEditor.querySelector('[data-field="illustrationIcon0"]').value = "lighthouse";
+    illustrationEditor.querySelector('[data-field="illustrationIcon1"]').value = "shield";
+  }
   clone.querySelector(".slide-kind").textContent = "Título y texto";
   clone.open = true;
   clone.hidden = false;
