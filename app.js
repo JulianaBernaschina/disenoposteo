@@ -42,8 +42,8 @@ const iconPaths = {
 };
 
 const largeIllustrationPaths = {
-  lighthouse: '<path d="M12 1v5M6 12a6 6 0 0 1 12 0M4 12h16M6 12v4m4-4v4m4-4v4m4-4v4M7 20l-2 18m12-18 2 18M3 38h18"/><rect x="3" y="16" width="18" height="4" rx="1"/>',
-  shield: '<path d="m12 2 8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5l8-3Z"/>',
+  lighthouse: '<path d="M12 1v6M6 13a6 6 0 0 1 12 0M4 13h16M6 13v4.5m4-4.5v4.5m4-4.5v4.5m4-4.5v4.5M7 22l-2 20m12-20 2 20M3 42h18"/><rect x="3" y="17.5" width="18" height="4.5" rx="1"/>',
+  shield: '<path d="m12 2 8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5l8-3Z" fill="url(#background)"/>',
 };
 
 const form = document.querySelector("#post-form");
