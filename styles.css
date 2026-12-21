@@ -215,11 +215,13 @@ select { min-height: 37px; padding: 8px 10px; cursor: pointer; }
 .post-artwork .movable-element:active { cursor: grabbing; }
 .post-artwork .movable-element:focus-visible { outline: 2px solid var(--card-highlight); outline-offset: 4px; }
 .move-hint { margin: 10px 0 0; color: #748199; font-size: 10px; line-height: 1.5; text-align: center; }
-.move-controls { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.4fr) auto; align-items: end; gap: 10px; max-width: 450px; margin: 10px auto 0; }
+.move-controls { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 10px 16px; max-width: 520px; margin: 10px auto 0; }
 .move-controls label { display: grid; gap: 5px; color: #526785; font-size: 10px; font-weight: 600; }
 .move-controls select { min-width: 0; min-height: 34px; padding: 6px 8px; }
-.move-controls input[type="range"] { width: 100%; min-height: 0; padding: 0; border: 0; border-radius: 0; outline: none; background: transparent; box-shadow: none; accent-color: #315287; }
-.move-controls output { min-width: 42px; padding-bottom: 9px; color: #526785; font-size: 10px; text-align: right; }
+.move-controls > label { grid-column: 1 / -1; }
+.position-axis > div { display: flex; align-items: center; gap: 8px; }
+.move-controls input[type="range"] { width: 100%; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; outline: none; background: transparent; box-shadow: none; accent-color: #315287; }
+.move-controls output { min-width: 46px; color: #526785; font-size: 10px; text-align: right; }
 .post-kicker { margin-bottom: 14px; color: var(--card-muted); font-family: "Montserrat", sans-serif; font-size: clamp(7px, 2.1cqw, 8px); font-weight: 600; letter-spacing: 1.1px; text-transform: uppercase; }
 .post-icon { width: clamp(16px, 5.8cqw, 23px); height: clamp(16px, 5.8cqw, 23px); margin-bottom: 12px; color: var(--card-highlight); }
 .post-icon svg, .post-list-icon svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
