@@ -42,7 +42,7 @@ const iconPaths = {
 };
 
 const largeIllustrationPaths = {
-  lighthouse: '<path d="M12 1v2M6 9a6 6 0 0 1 12 0M4 9h16M6 9v5m4-5v5m4-5v5m4-5v5M7 18l-1.5 5m12-5 1.5 5M3 23h18"/><rect x="3" y="14" width="18" height="4" rx="1"/>',
+  lighthouse: '<path d="M12 1v5M6 12a6 6 0 0 1 12 0M4 12h16M6 12v4m4-4v4m4-4v4m4-4v4M7 20l-2 18m12-18 2 18M3 38h18"/><rect x="3" y="16" width="18" height="4" rx="1"/>',
   shield: '<path d="m12 2 8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5l8-3Z"/>',
 };
 
@@ -675,7 +675,7 @@ function createSlideSvg(slide, index, palette) {
 
   if (hasLargeIllustration) {
     const illustrationPositions = [
-      { x: 620, y: 545, size: 290 },
+      { x: 620, y: 575, size: 290 },
       { x: 745, y: 760, size: 245 },
     ];
     const illustrationIcons = slide.illustrationIcons.map((icon, iconIndex) => {
