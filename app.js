@@ -41,6 +41,11 @@ const iconPaths = {
   personCheck: '<circle cx="9" cy="7" r="4"/><path d="M2.5 21v-2a6.5 6.5 0 0 1 10-5.5M15 19l2.5 2.5L22 16"/>',
 };
 
+const largeIllustrationPaths = {
+  lighthouse: '<path d="M12 1v2M6 9a6 6 0 0 1 12 0M4 9h16M6 9v5m4-5v5m4-5v5m4-5v5M7 18l-1.5 5m12-5 1.5 5M3 23h18"/><rect x="3" y="14" width="18" height="4" rx="1"/>',
+  shield: '<path d="m12 2 8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5l8-3Z"/>',
+};
+
 const form = document.querySelector("#post-form");
 const card = document.querySelector("#post-card");
 const logo = document.querySelector("#post-logo");
@@ -341,11 +346,14 @@ function syncSlideEditorControls() {
   exportLabel.textContent = `Exportar las ${slideEditors.length} láminas (.ZIP)`;
 }
 
-function svgIcon(name, x, y, size, color, strokeWidth = 1.6) {
-  const paths = iconPaths[name];
+function svgIcon(name, x, y, size, color, strokeWidth = 1.6, paths = iconPaths[name]) {
   if (!paths) return "";
   const scale = size / 24;
   return `<g transform="translate(${x} ${y}) scale(${scale})" fill="none" stroke="${color}" stroke-width="${strokeWidth / scale}" stroke-linecap="round" stroke-linejoin="round">${paths}</g>`;
+}
+
+function largeIllustrationIcon(name, x, y, size, color) {
+  return svgIcon(name, x, y, size, color, 8, largeIllustrationPaths[name] || iconPaths[name]);
 }
 
 function movableSvg(id, markup, offsets, label) {
@@ -364,7 +372,7 @@ function clampMoveOffset(element, { x, y }) {
 function saveElementOffset(element, axis, offset) {
   const id = element.dataset.moveId;
   const editor = slideEditors[currentSlide];
-  if (!id || !editor) return;
+  if (!id || !editor || (axis === "x" && !id.startsWith("illustration-icon-"))) return;
   const offsets = getVerticalOffsets(editor);
   const current = getElementOffset(offsets, id);
   const next = { ...current, [axis]: offset };
@@ -395,9 +403,11 @@ function syncMoveControls(selectedId = moveTarget.value) {
     elements[0];
   if (!selection) {
     verticalPosition.disabled = true;
+    horizontalPosition.disabled = true;
     return;
   }
   verticalPosition.disabled = false;
+  horizontalPosition.disabled = !selection.dataset.moveId.startsWith("illustration-icon-");
   const bounds = selection.getBBox();
   verticalPosition.min = String(Math.ceil(24 - bounds.y));
   verticalPosition.max = String(Math.floor(1326 - bounds.y - bounds.height));
@@ -463,6 +473,7 @@ function nudgeMovableElement(event) {
   const axes = { ArrowUp: ["y", -1], ArrowDown: ["y", 1], ArrowLeft: ["x", -1], ArrowRight: ["x", 1] };
   const direction = axes[event.key];
   if (!element || !direction) return;
+  if (direction[0] === "x" && !element.dataset.moveId.startsWith("illustration-icon-")) return;
   event.preventDefault();
   const editor = slideEditors[currentSlide];
   const offsets = getElementOffset(getVerticalOffsets(editor), element.dataset.moveId);
@@ -670,7 +681,7 @@ function createSlideSvg(slide, index, palette) {
     const illustrationIcons = slide.illustrationIcons.map((icon, iconIndex) => {
       if (icon === "none") return "";
       const position = illustrationPositions[iconIndex];
-      const markup = svgIcon(icon, position.x, position.y, position.size, palette.text, 2.4);
+      const markup = largeIllustrationIcon(icon, position.x, position.y, position.size, palette.text);
       return movableSvg(`illustration-icon-${iconIndex}`, markup, slide.verticalOffsets, `${iconLabels.find(([value]) => value === icon)?.[1] || "ícono"} grande`);
     }).join("");
     contentMarkup += illustrationIcons;
